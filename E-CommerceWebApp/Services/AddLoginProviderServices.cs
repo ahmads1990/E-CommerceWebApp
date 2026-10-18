@@ -11,6 +11,10 @@ namespace E_CommerceWebApp.Services
     {
         public static void AddGoogleLoginProvider(this WebApplicationBuilder builder)
         {
+            // skip google login when it isn't configured (e.g. local dev without secrets)
+            if (string.IsNullOrEmpty(builder.Configuration["Authentication:Google:ClientId"]))
+                return;
+
             builder.Services.AddAuthentication()
                 .AddGoogle(googleOptions =>
                 {

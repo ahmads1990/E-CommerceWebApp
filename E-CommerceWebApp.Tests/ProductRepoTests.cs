@@ -29,7 +29,8 @@ namespace E_CommerceWebApp.Tests
                     ProductName = "product1",
                     ProductImage = null,
                     Price = 10,
-                    Description = "product1 Description"
+                    Description = "product1 Description",
+                    CategoryId = 1
                 },
                 new Product
                 {
@@ -37,7 +38,8 @@ namespace E_CommerceWebApp.Tests
                     ProductName = "product2",
                     ProductImage = null,
                     Price = 20,
-                    Description = "product2 Description"
+                    Description = "product2 Description",
+                    CategoryId = 1
                 }
             };
         }
@@ -55,6 +57,7 @@ namespace E_CommerceWebApp.Tests
             using (var context = new ApplicationDBContext(options))
             {
                 context.Database.EnsureCreated();
+                context.Categories.Add(new Category { CategoryID = 1, CategoryName = "category1" });
                 context.Products.AddRange(GetProductsSeedData());
                 context.SaveChanges();
             }
@@ -89,13 +92,15 @@ namespace E_CommerceWebApp.Tests
             Assert.That(result.ProductID, Is.EqualTo(productId));
         }
         [Test]
-        [TestCase(-100, ExpectedResult = null)]
-        [TestCase(0, ExpectedResult = null)]
-        public object GetProductByID_InValidID_Null(int id)
+        [TestCase(-100)]
+        [TestCase(0)]
+        public async Task GetProductByID_InValidID_Null(int id)
         {
             productRepo = new ProductRepo(dbContext);
 
-            return productRepo.GetProductByIDAsync(id);      
+            var result = await productRepo.GetProductByIDAsync(id);
+
+            Assert.That(result, Is.Null);
         }
         [Test]
         public void AddNewProduct_ValidProduct_Pass()
@@ -107,7 +112,8 @@ namespace E_CommerceWebApp.Tests
                 ProductName = "product",
                 ProductImage = null,
                 Price = 10,
-                Description = "product Description"
+                Description = "product Description",
+                CategoryId = 1
             };
 
             productRepo.AddNewProductAsync(product);
@@ -122,10 +128,11 @@ namespace E_CommerceWebApp.Tests
                 ProductName = null,
                 ProductImage = null,
                 Price = 10,
-                Description = "product Description"
+                Description = "product Description",
+                CategoryId = 1
             };
 
-            Assert.Throws<DbUpdateException>(() => productRepo.AddNewProductAsync(product));
+            Assert.ThrowsAsync<DbUpdateException>(() => productRepo.AddNewProductAsync(product));
         }
         [Test]
         public void UpdateProduct_ValidProduct_Pass()
@@ -138,7 +145,8 @@ namespace E_CommerceWebApp.Tests
                 ProductName = "product",
                 ProductImage = null,
                 Price = 10,
-                Description = "product Description"
+                Description = "product Description",
+                CategoryId = 1
             };
 
             Assert.DoesNotThrow(() => productRepo.UpdateProductAsync(product));
