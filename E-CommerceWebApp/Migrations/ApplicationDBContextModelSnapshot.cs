@@ -17,7 +17,7 @@ namespace E_CommerceWebApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -120,7 +120,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.CartItem", b =>
@@ -140,8 +140,9 @@ namespace E_CommerceWebApp.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<float>("SinglePrice")
-                        .HasColumnType("real");
+                    b.Property<decimal>("SinglePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ID");
 
@@ -149,7 +150,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Category", b =>
@@ -166,7 +167,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasKey("CategoryID");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Order", b =>
@@ -194,7 +195,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.OrderItem", b =>
@@ -214,8 +215,9 @@ namespace E_CommerceWebApp.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<float>("SinglePrice")
-                        .HasColumnType("real");
+                    b.Property<decimal>("SinglePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderItemId");
 
@@ -223,7 +225,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Product", b =>
@@ -241,8 +243,12 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float>("Price")
-                        .HasColumnType("real");
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("ProductImageID")
                         .HasColumnType("int");
@@ -257,7 +263,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductImageID");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.ProductImage", b =>
@@ -277,7 +283,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasKey("ProductImageID");
 
-                    b.ToTable("ProductImage", (string)null);
+                    b.ToTable("ProductImage");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

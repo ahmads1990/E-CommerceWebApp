@@ -1,23 +1,21 @@
 ﻿@page
 @model RegisterConfirmationModel
 @{
-    ViewData["Title"] = "Register confirmation";
+    ViewData["Title"] = L["Confirm your email"].Value;
 }
 
-<h1>@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
-    {
-<p>
-    This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
-</p>
-    }
-    else
-    {
-<p>
-        Please check your email to confirm your account.
-</p>
-    }
-}
-
+<div class="wrap auth auth--single">
+    <section class="auth__card" aria-labelledby="confirm-title">
+        <h1 class="auth__title" id="confirm-title">@L["Confirm your email"]</h1>
+        @if (Model.DisplayConfirmAccountLink)
+        {
+            <p class="auth__lede">@L["This demo has no email sender set up, so here is the link that would have been emailed to you."]</p>
+            <a class="btn-oy form__submit" id="confirm-link" href="@Model.EmailConfirmationUrl">@L["Confirm my account"]</a>
+        }
+        else
+        {
+            <p class="auth__lede">@L["We sent you an email. Open the link inside to confirm your account."]</p>
+            <a class="btn-oy btn-oy--ghost" asp-page="./Login">@L["Back to log in"]</a>
+        }
+    </section>
+</div>

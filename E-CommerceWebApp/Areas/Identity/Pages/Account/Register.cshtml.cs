@@ -61,32 +61,32 @@ namespace E_CommerceWebApp.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [StringLength(20, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 3)]
-            [Display(Name = "First Name")]
+            [Display(Name = "First name")]
             public string FirstName { get; set; }
 
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [StringLength(20, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 3)]
-            [Display(Name = "Last Name")]
+            [Display(Name = "Last name")]
             public string LastName { get; set; }
 
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "The {0} field is required.")]
+            [EmailAddress(ErrorMessage = "The {0} field is not a valid email address.")]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [Display(Name = "Gender")]
             public bool GenderIsMale { get; set; }
 
-            [Required(ErrorMessage = "Birthdate is required.")]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [DataType(DataType.Date)]
             //[DisplayFormat(DataFormatString = "{dd-yyyy-MM}", ApplyFormatInEditMode = true)]
-            [Display(Name = "Birth Date")]
+            [Display(Name = "Birth date")]
             public DateTime BirthDate { get; set; }
 
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]

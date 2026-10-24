@@ -1,40 +1,64 @@
-﻿@model IEnumerable<E_CommerceWebApp.Models.Category>
+@model IEnumerable<E_CommerceWebApp.Models.Category>
 @{
+    ViewData["Title"] = L["Aisles"].Value;
+    var counts = ViewData["ProductCounts"] as Dictionary<int, int> ?? new();
 }
 
-<h1>Category Management page</h1>
+<div class="wrap admin">
+    <header class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">@L["Aisles"]</h1>
+        </div>
+        <a class="btn-oy" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New aisle"]</a>
+    </header>
 
-<div class="row">
-    <div class="col">
-        <a type="button" class="btn btn-success" asp-action="Create"><i class="bi bi-plus-square"></i> Create New</a>
-    </div>
+    <nav class="admin__tabs" aria-label="@L["Store admin"]">
+        <a asp-controller="Products" asp-action="Index">@L["Products"]</a>
+        <a asp-controller="Category" asp-action="Index" aria-current="page">@L["Aisles"]</a>
+    </nav>
+
+    <partial name="_AdminNoticePartial" />
+
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <h2 class="empty__title">@L["No aisles yet"]</h2>
+            <p>@L["Aisles group products on the home page and in the catalog."]</p>
+            <a class="btn-oy" asp-action="Create">@L["New aisle"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-oy">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Name"]</th>
+                        <th scope="col" class="num">@L["Products"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        int count = counts.GetValueOrDefault(item.CategoryID);
+                        <tr>
+                            <td class="table-oy__main"><span class="dot @Hues.ForCategory(item)" aria-hidden="true"></span>@L[item.CategoryName]</td>
+                            <td class="num">@count</td>
+                            <td class="table-oy__actions">
+                                <a class="link-btn" asp-action="Update" asp-route-id="@item.CategoryID"><i class="bi bi-pencil" aria-hidden="true"></i> @L["Edit"]</a>
+                                <form method="post" asp-action="Delete" asp-route-id="@item.CategoryID"
+                                      data-confirm="@L["Delete “{0}”? This can't be undone.", item.CategoryName]">
+                                    <button class="link-btn link-btn--danger" type="submit" disabled="@(count > 0)"
+                                            title="@(count > 0 ? L["Only empty aisles can be deleted."].Value : null)">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> @L["Delete"]
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>
-
-@if (Model.Any())
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Image</th>
-                <th>
-                    @Html.DisplayNameFor(model => model.First().CategoryName)
-                </th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CategoryName)
-                    </td>
-                    <td>
-                        <a type="button" class="btn btn-info text-white" asp-action="Update" asp-route-id="@item.CategoryID"><i class="bi bi-pencil-square"></i> Update</a>
-                        <a type="button" class="btn btn-danger" asp-action="Delete" asp-route-id="@item.CategoryID"><i class="bi bi-trash"> Delete</i></a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}

@@ -1,64 +1,53 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Profile";
+    ViewData["Title"] = L["Profile"].Value;
     ViewData["ActivePage"] = ManageNavPages.Index;
 }
 
-<h3>@ViewData["Title"]</h3>
+<h2 class="account__title">@L["Profile"]</h2>
 <partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
-        <form id="profile-form" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-floating">
-                <input asp-for="Username" class="form-control" />
-                <label asp-for="Username" class="form-label"></label>
-            </div>
-            @*my data*@
-            <div class="form-floating">
-                <input asp-for="Input.FirstName" class="form-control" />
-                <label asp-for="Input.FirstName" class="form-label"></label>
-                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
-            </div>
 
-            <div class="form-floating">
-                <input asp-for="Input.LastName" class="form-control" />
-                <label asp-for="Input.LastName" class="form-label"></label>
-                <span asp-validation-for="Input.LastName" class="text-danger"></span>
-            </div>
-
-            <div class="form-floating">
-                <input asp-for="Input.BirthDate" class="form-control" />
-                <label asp-for="Input.BirthDate" class="form-label"></label>
-                <span asp-validation-for="Input.LastName" class="text-danger"></span>
-            </div>
-
-            <div class="input-group">
-                <label asp-for="Input.GenderIsMale"></label>
-                <div class="mx-4">
-                    <div class="form-check form-check-inline">
-                        @Html.RadioButtonFor(m => m.Input.GenderIsMale, true)
-                        <label class="form-check-label" for="inlineCheckbox1">Male</label>
-                    </div>
-
-                    <div class="form-check form-check-inline">
-                        @Html.RadioButtonFor(m => m.Input.GenderIsMale, false)
-                        <label class="form-check-label" for="inlineCheckbox2">Female</label>
-                    </div>
-                </div>
-                <span asp-validation-for="Input.GenderIsMale" class="text-danger"></span>
-            </div>
-            @*end my data*@
-            <div class="form-floating">
-                <input asp-for="Input.PhoneNumber" class="form-control" />
-                <label asp-for="Input.PhoneNumber" class="form-label"></label>
-                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
-            </div>
-            <button id="update-profile-button" type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
-        </form>
+<form id="profile-form" class="form form--narrow" method="post">
+    <div asp-validation-summary="ModelOnly" class="form__errors" role="alert"></div>
+    <div class="field">
+        <label class="field__label" asp-for="Username">@L["Email"]</label>
+        <input class="input" asp-for="Username" disabled dir="ltr" />
     </div>
-</div>
+    <div class="form__pair">
+        <div class="field">
+            <label class="field__label" asp-for="Input.FirstName">@L["First name"]</label>
+            <input class="input" asp-for="Input.FirstName" autocomplete="given-name" />
+            <span class="field__error" asp-validation-for="Input.FirstName"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="Input.LastName">@L["Last name"]</label>
+            <input class="input" asp-for="Input.LastName" autocomplete="family-name" />
+            <span class="field__error" asp-validation-for="Input.LastName"></span>
+        </div>
+    </div>
+    <div class="form__pair">
+        <div class="field">
+            <label class="field__label" asp-for="Input.BirthDate">@L["Birth date"]</label>
+            <input class="input" asp-for="Input.BirthDate" autocomplete="bday" />
+            <span class="field__error" asp-validation-for="Input.BirthDate"></span>
+        </div>
+        <fieldset class="field">
+            <legend class="field__label">@L["Gender"]</legend>
+            <div class="radio-row">
+                <label class="check">@Html.RadioButtonFor(m => m.Input.GenderIsMale, true, new { id = "gender-male" }) <span>@L["Male"]</span></label>
+                <label class="check">@Html.RadioButtonFor(m => m.Input.GenderIsMale, false, new { id = "gender-female" }) <span>@L["Female"]</span></label>
+            </div>
+            <span class="field__error" asp-validation-for="Input.GenderIsMale"></span>
+        </fieldset>
+    </div>
+    <div class="field">
+        <label class="field__label" asp-for="Input.PhoneNumber">@L["Phone number"]</label>
+        <input class="input" asp-for="Input.PhoneNumber" autocomplete="tel" dir="ltr" />
+        <span class="field__error" asp-validation-for="Input.PhoneNumber"></span>
+    </div>
+    <button id="update-profile-button" type="submit" class="btn-oy">@L["Save changes"]</button>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

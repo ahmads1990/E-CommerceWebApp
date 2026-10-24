@@ -1,6 +1,25 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = L["Privacy"].Value;
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="wrap prose">
+    <header class="page-head">
+        <h1 class="page-head__title">@L["Privacy"]</h1>
+        <p class="page-head__lede">@L["Oyatsu is a demo store built for a portfolio. Here is what it keeps and why."]</p>
+    </header>
+
+    <h2>@L["Your account"]</h2>
+    <p>@L["When you create an account we store your name, email, birth date, gender and, if you add it, your phone number. They are only used to sign you in and show your profile."]</p>
+
+    <h2>@L["Your cart"]</h2>
+    <p>@L["Snacks you add to your cart are saved to your account so they are still there next time you log in."]</p>
+
+    <h2>@L["Cookies"]</h2>
+    <p>@L["We use a sign-in cookie, a cookie that remembers your language, and your browser's local storage to remember light or dark theme. There are no ads or tracking cookies."]</p>
+
+    <h2>@L["Payments"]</h2>
+    <p>@L["Checkout is not built yet, so no payment details are ever asked for or stored."]</p>
+
+    <h2>@L["Your data"]</h2>
+    <p>@L["You can download or delete your data at any time from your account's Personal data page."]</p>
+</div>

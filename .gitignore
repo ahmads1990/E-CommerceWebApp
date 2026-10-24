@@ -364,3 +364,4 @@ FodyWeavers.xsd
 
 # Local agent workspace (roadmap, notes, conventions)
 /agent/
+/.impeccable

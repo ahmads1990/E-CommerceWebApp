@@ -1,242 +1,129 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using System.Globalization
+@{
+    var uiCulture = CultureInfo.CurrentUICulture;
+    var isArabic = uiCulture.TwoLetterISOLanguageName == "ar";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    bool signedIn = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - E-CommerceWebApp</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@(ViewData["Title"] is string title ? $"{title} · Oyatsu" : $"Oyatsu · {L["Japanese snacks"]}")</title>
+    <meta name="theme-color" content="#fbf7f0" />
+    @* apply the saved theme before first paint *@
+    <script>
+        try { var t = localStorage.getItem("oy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@(isArabic ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/E_CommerceWebApp.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/oyatsu.css" asp-append-version="true" />
 </head>
-<body>
-    <!-- Navigation-->
+<body class="oy">
+    <!--
+    THESIS: The store is packed like a bento: a dark lacquer box whose compartments each hold one bright thing (a featured snack, an aisle, a diet, a prefecture). Refuses the hero-banner-over-card-grid template and coloured bars or badges.
+    OWN-WORLD: Rice-paper ground with a light header and footer; lacquer-black box with a strict grid of compartments in ume, beni, matcha, shiso, kinako, sora, sakura; Zen Kaku Gothic at 500/700 (Noto Kufi Arabic in Arabic), no display face; round photo cut-ins; one ume accent for links and focus.
+    STORY: The visitor sees a real snack store at once, opens a compartment (aisle, diet, prefecture) or buys the featured snack in place, then browses aisles of photo cards with prefecture and diet in plain text.
+    FIRST VIEWPORT: Light header (wordmark, nav, language, theme, account, cart); one plain headline with an ume phrase and the search; the bento: large featured-snack compartment with Add to cart, coloured aisle compartments. Add to cart is the primary action.
+    FORM: Bento Box, position 4 of 7 on the re-roll round 1 grounded list (steered: bold colour, no yellow, no grey bars, lighter type, fewer badges, no product counts); seed:0fa59939dd44fa89.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+    -->
+    <a class="skip-link" href="#main">@L["Skip to content"]</a>
 
-    <!-- Start Top Nav -->
-    <header class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="">
-        <div class="container text-light">
-            <div class="w-100 d-flex justify-content-between">
-                <div>
-                    <i class="fa fa-envelope mx-2"></i>
-                    <a class="navbar-sm-brand text-light text-decoration-none" href="mailto:info@company.com">info@company.com</a>
-                    <i class="fa fa-phone mx-2"></i>
-                    <a class="navbar-sm-brand text-light text-decoration-none" href="tel:010-020-0340">010-020-0340</a>
-                </div>
-                <div>
-                    <a class="text-light" href="" target="_blank"><i class="bi bi-facebook"></i></a>
-                    <a class="text-light" href="" target="_blank"> <i class="bi bi-instagram"></i></a>
-                    <a class="text-light" href="" target="_blank"><i class="bi bi-twitter-x"></i></a>
-                    <a class="text-light" href="" target="_blank"><i class="bi bi-linkedin"></i></a>
-                </div>
-            </div>
-        </div>
-    </header>
-    <!-- End Top Nav -->
-    <!-- Start Main Nav -->
-    <nav class="navbar navbar-expand-lg bg-black text-white">
-        <div class="container ">
-            @* logo *@
-            <a class="navbar-brand text-white logo h1 align-self-center" asp-controller="Home" asp-action="">
-                E-CommerceWebApp
-            </a>
+    <header class="site-head">
+        <div class="wrap site-head__bar">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">Oyatsu<span class="brand__dot" aria-hidden="true">.</span></a>
 
-            <!-- Toggle button -->
-            <button class="navbar-toggler border-0"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target=".navbar-collapse"
-                    aria-controls="#navbarSupportedContent"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <nav class="site-nav" aria-label="@L["Store"]">
+                <a asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="prefectures">@L["By prefecture"]</a>
+                <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="Vegan">@L["Vegan"]</a>
+            </nav>
 
-            <!-- Collapsible wrapper -->
-            <div class="navbar-collapse collapse align-self-center d-lg-flex justify-content-lg-between" id="navbarSupportedContent">
-                <!-- Links -->
-                <div class="flex-fill d-flex justify-content-between">
-                    <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto ">
-                        <li class="nav-item"><a class="nav-link text-white active" aria-current="page" asp-controller="Home" asp-action="">Home</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" asp-controller="Products" asp-action="DisplayProducts">Products</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" href="#!">Categories</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" href="#!">Hot offers</a></li>
-                        @if (!string.IsNullOrEmpty(User.Claims.FirstOrDefault(c => c.Type == CustomClaims.IsAdmin)?.Value))
-                        {
-                            <!-- Navbar dropdown -->
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin Options</a>
-                                <!-- Dropdown menu -->
-                                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                    <li><a class="dropdown-item" asp-controller="Products" asp-action="">Manage Products</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Category" asp-action="">Manage Categories</a></li>
-                                    <li><hr class="dropdown-divider" /></li>
-                                    <li><a class="dropdown-item" href="#!">Popular Items</a></li>
-                                    <li><a class="dropdown-item" href="#!">New Arrivals</a></li>
-                                    <li><a class="dropdown-item" href="#">Another action</a></li>
-                                </ul>
-                            </li>
-                        }
-                    </ul>
-                    @* search bar *@
-                    @* <form class="d-flex flex-grow-1 mx-5" role="search" method="get" asp-controller="Products" asp-action="DisplayProducts">
-                    <input class="form-control" type="search" name="searchQuery" placeholder="Search" aria-label="Search">
-                    <button class="btn btn-outline-dark" type="submit"><i class="bi bi-search"></i></button>
-                    </form> *@
-                    @* partials cart and login *@
+            <div class="site-tools">
+                <a class="tool" asp-area="" asp-controller="Products" asp-action="DisplayProducts" aria-label="@L["Search"]">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </a>
+                <details class="account-menu lang-menu">
+                    <summary class="lang-toggle" aria-label="@L["Language"]: @(isArabic ? "العربية" : "English")">
+                        <span class="lang-toggle__code">@(isArabic ? "ع" : "EN")</span>
+                        <i class="bi bi-chevron-down lang-toggle__chev" aria-hidden="true"></i>
+                    </summary>
+                    <form class="account-menu__panel" method="post" asp-area="" asp-controller="Home" asp-action="SetLanguage">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" name="culture" value="en" lang="en" dir="ltr" aria-current="@(!isArabic ? "true" : null)">
+                            <span><span class="lang-menu__code">EN</span> English</span>
+                            @if (!isArabic) { <i class="bi bi-check2" aria-hidden="true"></i> }
+                        </button>
+                        <button type="submit" name="culture" value="ar" lang="ar" dir="rtl" aria-current="@(isArabic ? "true" : null)">
+                            <span><span class="lang-menu__code">ع</span> العربية</span>
+                            @if (isArabic) { <i class="bi bi-check2" aria-hidden="true"></i> }
+                        </button>
+                    </form>
+                </details>
+                <button class="tool" type="button" data-theme-toggle
+                        data-label-dark="@L["Switch to dark theme"]" data-label-light="@L["Switch to light theme"]"
+                        aria-label="@L["Switch to dark theme"]">
+                    <i class="bi bi-moon" aria-hidden="true"></i>
+                </button>
+                <partial name="_LoginPartial" />
+                @if (signedIn)
+                {
                     <partial name="_CartIconPartial" />
-                    <partial name="_LoginPartial" />
-                </div>
+                }
             </div>
         </div>
-    </nav>
-    <!-- End Main Nav -->
-    <div class="container-fluid">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+        <nav class="wrap site-subnav" aria-label="@L["Store"]">
+            <a asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="prefectures">@L["By prefecture"]</a>
+            <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="Vegan">@L["Vegan"]</a>
+        </nav>
+    </header>
 
-    <!-- Footer -->                             
-    <footer class="text-center text-lg-start text-muted mt-3"
-            style="background-color: #f5f5f5">
-        <!-- Section: Links  -->
-        <section class="">
-            <div class="container text-center text-md-start pt-4 pb-4">
-                <!-- Grid row -->
-                <div class="row mt-3">
-                    <!-- Grid column -->
-                    <div class="col-12 col-lg-3 col-sm-12 mb-2">
-                        <!-- Content -->
-                        <p class="mt-2 text-dark">© 2023 Copyright:</p>
-                    </div>
-                    <!-- Grid column -->
-                    <!-- Grid column -->
-                    <div class="col-6 col-sm-4 col-lg-2">
-                        <!-- Links -->
-                        <h6 class="text-uppercase text-dark fw-bold mb-2">Store</h6>
-                        <ul class="list-unstyled mb-4">
-                            <li><a class="text-muted" href="#">About us</a></li>
-                            <li><a class="text-muted" href="#">Find store</a></li>
-                            <li><a class="text-muted" href="#">Categories</a></li>
-                            <li><a class="text-muted" href="#">Blogs</a></li>
-                        </ul>
-                    </div>
-                    <!-- Grid column -->
-                    <!-- Grid column -->
-                    <div class="col-6 col-sm-4 col-lg-2">
-                        <!-- Links -->
-                        <h6 class="text-uppercase text-dark fw-bold mb-2">Information</h6>
-                        <ul class="list-unstyled mb-4">
-                            <li><a class="text-muted" href="#">Help center</a></li>
-                            <li><a class="text-muted" href="#">Money refund</a></li>
-                            <li><a class="text-muted" href="#">Shipping info</a></li>
-                            <li><a class="text-muted" href="#">Refunds</a></li>
-                        </ul>
-                    </div>
-                    <!-- Grid column -->
-                    <!-- Grid column -->
-                    <div class="col-6 col-sm-4 col-lg-2">
-                        <!-- Links -->
-                        <h6 class="text-uppercase text-dark fw-bold mb-2">Support</h6>
-                        <ul class="list-unstyled mb-4">
-                            <li><a class="text-muted" href="#">Help center</a></li>
-                            <li><a class="text-muted" href="#">Documents</a></li>
-                            <li><a class="text-muted" href="#">Account restore</a></li>
-                            <li><a class="text-muted" href="#">My orders</a></li>
-                        </ul>
-                    </div>
-                    <!-- Grid column -->
-                    <!-- Grid column -->
-                    <div class="col-12 col-sm-12 col-lg-3">
-                        <!-- Links -->
-                        <h6 class="text-uppercase text-dark fw-bold mb-2">Newsletter</h6>
-                        <p class="text-muted">
-                            Stay in touch with latest updates about our products and offers
-                        </p>
-                        <div class="input-group mb-3">
-                            <input type="email"
-                                   class="form-control border"
-                                   placeholder="Email"
-                                   aria-label="Email"
-                                   aria-describedby="button-addon2" />
-                            <button class="btn btn-light border shadow-0"
-                                    type="button"
-                                    id="button-addon2"
-                                    data-mdb-ripple-color="dark">
-                                Join
-                            </button>
-                        </div>
-                    </div>
-                    <!-- Grid column -->
-                </div>
-                <!-- Grid row -->
+    <main id="main" class="oy-main" role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-foot">
+        <div class="wrap site-foot__grid">
+            <div>
+                <h2>Oyatsu<span class="brand__dot">.</span></h2>
+                <p>@L["Japanese snacks sorted by where they come from and what you can eat."] @L["Oyatsu (おやつ) means “snack time”."]</p>
             </div>
-        </section>
-        <!-- Section: Links  -->
-
-        <div class="">
-            <div class="container">
-                <div class="d-flex justify-content-between py-4 border-top">
-                    <!--- payment --->
-                    <div>
-                        <i class="fab fa-lg fa-cc-visa text-dark"></i>
-                        <i class="fab fa-lg fa-cc-amex text-dark"></i>
-                        <i class="fab fa-lg fa-cc-mastercard text-dark"></i>
-                        <i class="fab fa-lg fa-cc-paypal text-dark"></i>
-                    </div>
-                    <!--- payment --->
-                    <!--- language selector --->
-                    <div class="dropdown dropup">
-                        <a class="dropdown-toggle text-dark"
-                           href="#"
-                           id="Dropdown"
-                           role="button"
-                           data-mdb-toggle="dropdown"
-                           aria-expanded="false">
-                            <i class="flag-united-kingdom flag m-0 me-1"></i>English
-                        </a>
-
-                        <ul class="dropdown-menu dropdown-menu-end"
-                            aria-labelledby="Dropdown">
-                            <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="flag-united-kingdom flag"></i>English
-                                    <i class="fa fa-check text-success ms-2"></i>
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider" /></li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-poland flag"></i>Polski</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-china flag"></i>中文</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-japan flag"></i>日本語</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-germany flag"></i>Deutsch</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-france flag"></i>Français</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-spain flag"></i>Español</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-russia flag"></i>Русский</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"><i class="flag-portugal flag"></i>Português</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <!--- language selector --->
-                </div>
+            <div>
+                <h2>@L["Shop"]</h2>
+                <ul>
+                    <li><a asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="prefectures">@L["By prefecture"]</a></li>
+                    @if (signedIn)
+                    {
+                        <li><a asp-area="" asp-controller="Cart" asp-action="Index">@L["Cart"]</a></li>
+                    }
+                </ul>
+            </div>
+            <div>
+                <h2>@L["About"]</h2>
+                <ul>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@L["Privacy"]</a></li>
+                    @if (signedIn)
+                    {
+                        <li><a asp-area="Identity" asp-page="/Account/Manage/Index">@L["Your account"]</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-area="Identity" asp-page="/Account/Login">@L["Log in"]</a></li>
+                    }
+                </ul>
             </div>
         </div>
+        <p class="wrap site-foot__demo">
+            @L["A demo store built for a portfolio. Product names, descriptions and photos are used for illustration only; nothing here is for sale."]
+        </p>
     </footer>
-    <!-- Footer -->
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

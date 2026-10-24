@@ -1,4 +1,6 @@
+using E_CommerceWebApp;
 using E_CommerceWebApp.Models.Email;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,7 +8,13 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+// explicit [Required] messages are localized; skip the implicit English ones for non-nullable strings
+builder.Services.AddControllersWithViews(options =>
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 
 //Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -58,8 +66,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// friendly 404 / 403 pages in the store's design
+app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// English + Arabic; the choice lives in the culture cookie set by HomeController.SetLanguage
+app.UseRequestLocalization(SupportedCultures.Options());
 
 app.UseRouting();
 app.UseAuthentication();

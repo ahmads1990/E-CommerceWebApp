@@ -1,0 +1,13 @@
+@* Overrides the Identity UI status message: translated, styled as a notice *@
+@model string
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var isError = Model.StartsWith("Error", StringComparison.OrdinalIgnoreCase)
+                  || Model.Contains("was not", StringComparison.OrdinalIgnoreCase)
+                  || Model.StartsWith("Unexpected", StringComparison.OrdinalIgnoreCase);
+    <div class="notice @(isError ? "notice--danger" : "notice--ok")" role="status">
+        <i class="bi @(isError ? "bi-exclamation-triangle" : "bi-check-circle")" aria-hidden="true"></i>
+        <p>@L[Model]</p>
+    </div>
+}

@@ -1,85 +1,81 @@
-﻿@model E_CommerceWebApp.Models.Cart
+@model E_CommerceWebApp.Models.Cart
 @{
-    var imageWidth = "auto";
-    var imageHeight = 100;
-
-    var totalAmountOfItems = 0f;
-    var totalPrice = 0f;
+    ViewData["Title"] = L["Your cart"].Value;
+    var items = Model.CartItems?.OrderBy(i => i.ID).ToList() ?? new List<CartItem>();
+    decimal subtotal = items.Sum(i => i.Product.Price * i.Amount);
+    int itemCount = items.Sum(i => i.Amount);
 }
 
-<h1>Your Shopping Cart</h1>
+<div class="wrap">
+    <header class="page-head">
+        <h1 class="page-head__title">@L["Your cart"]</h1>
+    </header>
 
-@if (Model.CartItems?.Any() != true)
-{
-    <h2>Empty cart</h2>
-    <a asp-controller="Products" asp-action="DisplayProducts">Click here to browse other products.</a>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>@Html.DisplayNameFor(cart=>cart.CartItems.First().Product.ProductImage)</th>
-                <th>@Html.DisplayNameFor(cart=>cart.CartItems.First().Product.ProductName)</th>
-                <th>@Html.DisplayNameFor(cart=>cart.CartItems.First().Product.Price)</th>
-                <th>@Html.DisplayNameFor(cart=>cart.CartItems.First().Amount)</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.CartItems != null)
-            {
-                @foreach (var item in Model.CartItems)
+    @if (items.Count == 0)
+    {
+        <div class="empty">
+            <h2 class="empty__title">@L["Your cart is empty"]</h2>
+            <p>@L["Pick a prefecture or an aisle and add a few snacks to try."]</p>
+            <a class="btn-oy" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart">
+            <ul class="cart__lines">
+                @foreach (var item in items)
                 {
-                    var totalItemPrice = item.Product.Price * item.Amount;
-                    totalPrice += totalItemPrice;
-                    totalAmountOfItems += item.Amount;
-                    <!-- Product image-->
-                    <tr>
-                        <td>
-                            @if (item.Product.ProductImage == null)
+                    var product = item.Product;
+                    var details = ProductDetails.Parse(product.Details);
+                    var lineTotal = product.Price * item.Amount;
+                    <li class="line @Hues.ForCategory(product.Category)">
+                        <a class="line__photo" asp-controller="Products" asp-action="Details" asp-route-productID="@product.ProductID" tabindex="-1" aria-hidden="true">
+                            @if (product.ProductImageID != null)
                             {
-                                @*if image is null load dummy image*@
-                                <img width="@imageWidth" height="@imageHeight" object-fit="cover"
-                                     class="c" src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-                                     alt="Image for product @(item.Product.ProductName)" />
+                                <img src="@Url.Action("Image", "Products", new { id = product.ProductID })" alt="" loading="lazy" width="160" height="160" />
                             }
-                            else
+                        </a>
+                        <div class="line__info">
+                            <a class="line__name" lang="en" dir="auto" asp-controller="Products" asp-action="Details" asp-route-productID="@product.ProductID">@product.ProductName</a>
+                            @if (details.Origin != null)
                             {
-                                <img width="@imageWidth" height="@imageHeight" object-fit="cover"
-                                     class="c" src="data:image/*;base64,@(Convert.ToBase64String(item.Product.ProductImage.ImageData))"
-                                     alt="Image for product @(item.Product.ProductName)" />
+                                <p class="line__meta">@L["From {0}", L[details.Origin]]</p>
                             }
-                        </td>
-                        <td>@Html.DisplayFor(modelItem => item.Product.ProductName)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Product.Price)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Amount)</td>
-                        <td>
-                            @totalItemPrice
-                        </td>
-                        <td>
-                            <a class="btn btn-success" asp-action="UpdateCartItemAmount" asp-route-itemID="@item.ID" asp-route-amount="@(item.Amount+1)"><i class="bi bi-arrow-up-square"></i> More</a> |
-                            <a class="btn btn-warning" asp-action="UpdateCartItemAmount" asp-route-itemID="@item.ID" asp-route-amount="@(item.Amount-1)"><i class="bi bi-arrow-down-square"></i> Less</a> |
-                            <a class="btn btn-danger" asp-action="RemoveCartItem" asp-route-id="@item.ID"><i class="bi bi-x-square"></i> Remove</a>
-                        </td>
-                    </tr>
+                            <p class="line__meta" dir="ltr">$@product.Price.ToString("0.00") @L["each"]</p>
+                        </div>
+                        <div class="line__qty" role="group" aria-label="@L["Quantity for {0}", product.ProductName]">
+                            <form method="post" asp-action="UpdateCartItemAmount">
+                                <input type="hidden" name="itemID" value="@item.ID" />
+                                <input type="hidden" name="amount" value="@(item.Amount - 1)" />
+                                <button class="qty-btn" type="submit" disabled="@(item.Amount <= 1)" aria-label="@L["Decrease quantity"]"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                            </form>
+                            <span class="qty-value" aria-live="polite">@item.Amount</span>
+                            <form method="post" asp-action="UpdateCartItemAmount">
+                                <input type="hidden" name="itemID" value="@item.ID" />
+                                <input type="hidden" name="amount" value="@(item.Amount + 1)" />
+                                <button class="qty-btn" type="submit" aria-label="@L["Increase quantity"]"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                            </form>
+                        </div>
+                        <p class="line__total" dir="ltr">$@lineTotal.ToString("0.00")</p>
+                        <form class="line__remove" method="post" asp-action="RemoveCartItem">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <button class="link-btn" type="submit" aria-label="@L["Remove {0}", product.ProductName]"><i class="bi bi-x-lg" aria-hidden="true"></i> <span>@L["Remove"]</span></button>
+                        </form>
+                    </li>
                 }
-            }
-        </tbody>
-        
-    </table>
-    <div class="row">
-        <!-- Left -->
-        <div class="col-md-10">
-            <h2>Total Recipet</h2>
-            <span class="fw-bold"> Total Items: @totalAmountOfItems </span><br>
-            <span class="fw-bold"> Total Price: @totalPrice</span>
-        </div>
+            </ul>
 
-        <!--  Right -->
-        <div class="col-md-2">
-            <a class="btn btn-primary"><i class="bi bi-bag-check"></i>CheckOut</a>
+            <aside class="summary" aria-labelledby="summary-title">
+                <h2 class="summary__title" id="summary-title">@L["Summary"]</h2>
+                <dl class="summary__rows">
+                    <div><dt>@L["Items"]</dt><dd>@itemCount</dd></div>
+                    <div><dt>@L["Subtotal"]</dt><dd dir="ltr">$@subtotal.ToString("0.00")</dd></div>
+                    <div><dt>@L["Shipping"]</dt><dd>@L["Calculated at checkout"]</dd></div>
+                </dl>
+                <button class="btn-oy summary__checkout" type="button" disabled aria-describedby="checkout-note">@L["Checkout"]</button>
+                <p class="summary__note" id="checkout-note">@L["Checkout is coming soon in this demo."]</p>
+                <a class="summary__back" asp-controller="Products" asp-action="DisplayProducts">@L["Keep shopping"]</a>
+            </aside>
         </div>
-    </div>
-
-}
+    }
+</div>

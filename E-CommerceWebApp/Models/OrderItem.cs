@@ -1,10 +1,10 @@
-﻿namespace E_CommerceWebApp.Models
+namespace E_CommerceWebApp.Models
 {
     public class OrderItem
     {
         public int OrderItemId { get; set; }
         public int Amount { get; set; }
-        public float SinglePrice { get; set; }
+        public decimal SinglePrice { get; set; }
         //Order
         public int OrderId { get; set; }
         public Order Order { get; set; }

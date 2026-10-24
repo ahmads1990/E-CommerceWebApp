@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace E_CommerceWebApp.Services
@@ -26,6 +26,18 @@ namespace E_CommerceWebApp.Services
             modelBuilder.Entity<Order>()
                 .Property(e => e.OrderStatus)
                 .HasConversion<int>();
+
+            modelBuilder.Entity<Product>()
+                .Property(p => p.Price)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<CartItem>()
+                .Property(c => c.SinglePrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<OrderItem>()
+                .Property(o => o.SinglePrice)
+                .HasPrecision(18, 2);
         }
     }
 }

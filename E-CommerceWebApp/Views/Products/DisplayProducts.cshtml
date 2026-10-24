@@ -1,106 +1,89 @@
-﻿@model E_CommerceWebApp.ViewModel.PagedViewModel< IEnumerable<E_CommerceWebApp.Models.Product>>
+﻿@model E_CommerceWebApp.ViewModel.PagedViewModel<IEnumerable<E_CommerceWebApp.Models.Product>>
+@inject ICategoryRepo CategoryRepo
 @{
-    int pageSize = Model.PageSize;
-    string paginationAction = "DisplayProducts";
+    var filter = Model.Filter;
+    var categories = await CategoryRepo.GetAllCategoriesAsync();
+    var category = categories.FirstOrDefault(c => c.CategoryID == filter.CategoryId);
+    var kanji = ProductDetails.KanjiFor(filter.Tag);
+
+    string heading = (category != null ? L[category.CategoryName].Value : null)
+                     ?? (filter.Tag != null ? (kanji != null ? L["Snacks from {0}", L[filter.Tag]].Value : L["{0} snacks", L[filter.Tag]].Value) : null)
+                     ?? (filter.SearchQuery != null ? L["Results for “{0}”", filter.SearchQuery].Value : L["All snacks"].Value);
+    ViewData["Title"] = heading;
+
+    // keep the active filters on every paging link
+    object Route(int page) => new { searchQuery = filter.SearchQuery, categoryId = filter.CategoryId, tag = filter.Tag, pageNumber = page, pageSize = Model.PageSize };
 }
 
-<!-- Section -->
-<section class="py-5">
-    <div class="container px-4 px-lg-5 ">
-        <header class="mb-4">
-            <h3>New products</h3>
-        </header>
-        <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
-            @if (Model.Data.Count() == 0)
+<div class="wrap">
+    <header class="catalog-head">
+        <h1 class="catalog-head__title">
+            @if (kanji != null)
             {
-                <div>Sorry there are no entries</div>
+                <span lang="ja" dir="ltr">@kanji</span>
             }
-            else
+            @heading
+        </h1>
+
+        <form class="search" role="search" method="get" asp-action="DisplayProducts">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="catalog-q">@L["Search snacks"]</label>
+            <input id="catalog-q" type="search" name="searchQuery" value="@filter.SearchQuery" placeholder="@L["Matcha, senbei, yuzu…"]" autocomplete="off" />
+            @if (filter.CategoryId != null) { <input type="hidden" name="categoryId" value="@filter.CategoryId" /> }
+            @if (filter.Tag != null) { <input type="hidden" name="tag" value="@filter.Tag" /> }
+            <button type="submit">@L["Search"]</button>
+        </form>
+
+        <nav class="filters" aria-label="@L["Filter snacks"]">
+            <a asp-action="DisplayProducts" aria-current="@(filter.IsEmpty ? "true" : null)">@L["All"]</a>
+            @foreach (var c in categories)
             {
-                @foreach (var product in Model.Data)
-                {
-                    <!-- Render the partial view for each product -->
-                    @await Html.PartialAsync("_ProductPartial", product)
-                    ;
-                }
+                <a asp-action="DisplayProducts" asp-route-categoryId="@c.CategoryID" aria-current="@(c.CategoryID == filter.CategoryId ? "true" : null)">@L[c.CategoryName]</a>
             }
-        </div>
-    </div>
-</section>
-
-<div class="row">
-    <div class="row">
-        <nav aria-label="Page navigation">
-            <ul class="pagination">
-                <li class="page-item">
-                    <a class="page-link" asp-action="@paginationAction" asp-route-pageNumber="1" asp-route-pageSize="@pageSize" asp-route-searchQuery="@Model.SearchQuery" aria-label="First">
-                        <span aria-hidden="true">&laquo;&laquo;</span>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" asp-action="@paginationAction" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-pageSize="@pageSize" asp-route-searchQuery="@Model.SearchQuery" aria-label="Previous">
-                        <span aria-hidden="true">&laquo;</span>
-                    </a>
-                </li>
-
-                <li class="page-item"><a class="page-link">@Model.PageNumber</a></li>
-
-                <li class="page-item">
-                    <a class="page-link" asp-action="@paginationAction" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-pageSize="@pageSize" asp-route-searchQuery="@Model.SearchQuery" aria-label="Next">
-                        <span aria-hidden="true">&raquo;</span>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" asp-action="@paginationAction" asp-route-pageNumber="@Model.LastPage" asp-route-pageSize="@pageSize" asp-route-searchQuery="@Model.SearchQuery" aria-label="Last">
-                        <span aria-hidden="true">&raquo;&raquo;</span>
-                    </a>
-                </li>
-            </ul>
+            <span class="filters__sep" aria-hidden="true"></span>
+            @foreach (var diet in ProductDetails.DietLabels)
+            {
+                <a asp-action="DisplayProducts" asp-route-tag="@diet" aria-current="@(string.Equals(filter.Tag, diet, StringComparison.OrdinalIgnoreCase) ? "true" : null)">@L[diet]</a>
+            }
         </nav>
-    </div>
-    <div class="row">
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                View Count
-            </a>
+    </header>
 
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" asp-action="@paginationAction" asp-route-pageNumber="@Model.PageNumber" asp-route-searchQuery="@Model.SearchQuery" asp-route-pageSize="10">10</a></li>
-                <li><a class="dropdown-item" asp-action="@paginationAction" asp-route-pageNumber="@Model.PageNumber" asp-route-searchQuery="@Model.SearchQuery" asp-route-pageSize="20">20</a></li>
-                <li><a class="dropdown-item" asp-action="@paginationAction" asp-route-pageNumber="@Model.PageNumber" asp-route-searchQuery="@Model.SearchQuery" asp-route-pageSize="50">50</a></li>
-            </ul>
+    @if (!Model.Data.Any())
+    {
+        <div class="empty">
+            <h2 class="empty__title">@L["Nothing here yet"]</h2>
+            <p>@(filter.SearchQuery != null ? L["No snacks match “{0}”. Try a shorter word, or browse everything.", filter.SearchQuery] : L["No snacks match these filters. Try another, or browse everything."])</p>
+            <a class="btn-oy" asp-action="DisplayProducts">@L["See all snacks"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="shelf shelf--grid" role="list">
+            @foreach (var product in Model.Data)
+            {
+                <div role="listitem">
+                    <partial name="_ProductPartial" model="product" />
+                </div>
+            }
         </div>
 
-    </div>
+        @if (Model.LastPage > 1)
+        {
+            <nav class="pager" aria-label="@L["Pages"]">
+                @if (Model.PageNumber > 1)
+                {
+                    <a class="btn-oy btn-oy--ghost" href="@Url.Action("DisplayProducts", Route(Model.PageNumber - 1))" rel="prev">
+                        <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i> @L["Previous"]
+                    </a>
+                }
+                <span class="pager__page" dir="ltr">@Model.PageNumber / @Model.LastPage</span>
+                @if (Model.PageNumber < Model.LastPage)
+                {
+                    <a class="btn-oy" href="@Url.Action("DisplayProducts", Route(Model.PageNumber + 1))" rel="next">
+                        @L["Next"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i>
+                    </a>
+                }
+            </nav>
+        }
+    }
 </div>
-
-@section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script>
-        // This script works when user click the add button on the product card to use ajax to send backend request
-        console.log("Script loaded!");
-        $(document).ready(function () {
-            $(".buttonAddToCart").click(function (event) {
-                console.log("Button clicked");
-                var buttonAction = $(this).attr("formaction"); // Get the form action dynamically
-
-                // Prevent default button behavior from changing the view
-                event.preventDefault();
-                // create ajax call
-                $.ajax({
-                    url: buttonAction,
-                    type: "POST",
-                    contentType: "application/x-www-form-urlencoded; charset=UTF-8",
-                    success: function (response) {
-                        // Handle the success response
-                        console.log(response);
-                    },
-                    error: function (error) {
-                        // Handle the error response
-                        console.error(error);
-                    }
-                });
-            });
-        });
-    </script>
-}

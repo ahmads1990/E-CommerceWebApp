@@ -33,12 +33,12 @@ namespace E_CommerceWebApp.Services.Repositories
         }
         public Cart GetCompleteUserCart(int cartId)
         {
-            //  getting user cart and including all product data
+            //  getting user cart and including product data (images are served by ProductsController.Image)
             var completeUserCart = _dbContext.Carts
                                 .Where(c => c.Id == cartId)
                                 .Include(c => c.CartItems)
                                     .ThenInclude(ci => ci.Product)
-                                        .ThenInclude(p => p.ProductImage)
+                                        .ThenInclude(p => p.Category)
                                 .Single();
 
             return completeUserCart;

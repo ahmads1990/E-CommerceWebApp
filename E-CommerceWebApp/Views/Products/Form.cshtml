@@ -1,0 +1,80 @@
+@model E_CommerceWebApp.ViewModel.ProductFormViewModel
+@{
+    bool isNew = Model.ProductID == null;
+    ViewData["Title"] = isNew ? L["New product"].Value : L["Edit product"].Value;
+}
+
+<div class="wrap admin">
+    <nav class="crumbs" aria-label="@L["Breadcrumb"]">
+        <a asp-action="Index">@L["Products"]</a>
+        <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+        <span aria-current="page">@ViewData["Title"]</span>
+    </nav>
+    <header class="page-head page-head--tight">
+        <h1 class="page-head__title">@ViewData["Title"]</h1>
+    </header>
+
+    <form class="admin-form" method="post" enctype="multipart/form-data"
+          asp-action="@(isNew ? "Create" : "Update")" asp-route-productID="@Model.ProductID">
+        <div class="admin-form__main form">
+            <div asp-validation-summary="ModelOnly" class="form__errors" role="alert"></div>
+            <div class="field">
+                <label class="field__label" asp-for="ProductName">@L["Name"]</label>
+                <input class="input" asp-for="ProductName" dir="auto" />
+                <span class="field__error" asp-validation-for="ProductName"></span>
+            </div>
+            <div class="form__pair">
+                <div class="field">
+                    <label class="field__label" asp-for="CategoryId">@L["Aisle"]</label>
+                    <select class="select input" asp-for="CategoryId" asp-items="Model.Categories">
+                        <option value="">@L["Choose an aisle"]</option>
+                    </select>
+                    <span class="field__error" asp-validation-for="CategoryId"></span>
+                </div>
+                <div class="field">
+                    <label class="field__label" asp-for="Price">@L["Price (USD)"]</label>
+                    <input class="input" asp-for="Price" type="number" step="0.01" min="0.01" inputmode="decimal" dir="ltr" />
+                    <span class="field__error" asp-validation-for="Price"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label class="field__label" asp-for="Description">@L["Description"]</label>
+                <textarea class="textarea" asp-for="Description" rows="5" dir="auto"></textarea>
+                <span class="field__error" asp-validation-for="Description"></span>
+            </div>
+            <div class="field">
+                <label class="field__label" asp-for="Details">@L["Specs"]</label>
+                <textarea class="textarea" asp-for="Details" rows="3" dir="ltr" aria-describedby="details-hint"></textarea>
+                <p class="field__hint" id="details-hint">@L["Separate parts with #, for example: Product of Kyoto Prefecture#Common Allergens:Milk, Wheat#Vegetarian#1 Bag (40g)"]</p>
+            </div>
+            <div class="actions">
+                <button class="btn-oy" type="submit">@(isNew ? L["Add product"] : L["Save changes"])</button>
+                <a class="btn-oy btn-oy--ghost" asp-action="Index">@L["Cancel"]</a>
+            </div>
+        </div>
+
+        <aside class="admin-form__side">
+            <div class="field">
+                <span class="field__label">@L["Photo"]</span>
+                <div class="photo-drop" data-photo-preview>
+                    @if (Model.HasPhoto && Model.ProductID != null)
+                    {
+                        <img src="@Url.Action("Image", "Products", new { id = Model.ProductID })" alt="" />
+                    }
+                    else
+                    {
+                        <i class="bi bi-image" aria-hidden="true"></i>
+                    }
+                </div>
+                <label class="visually-hidden" asp-for="Photo">@L["Photo"]</label>
+                <input class="input" asp-for="Photo" type="file" accept="image/png,image/jpeg" />
+                <p class="field__hint">@L["PNG or JPG, up to 2 MB."] @(Model.HasPhoto ? L["Leave empty to keep the current photo."] : "")</p>
+                <span class="field__error" asp-validation-for="Photo"></span>
+            </div>
+        </aside>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

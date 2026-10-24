@@ -1,52 +1,16 @@
-﻿@model string
-
-@if (Model == "Google")
-{
-    <div class="col-md-4 my-1">
-        <button type="submit" class="btn btn-block btn-google" value="@Model"
-                title="Log in using your @Model account" name="provider">
-
-            <i class="bi bi-google"></i> Google
-        </button>
-    </div>
+﻿@* One external sign-in button (Google is the only provider wired up) *@
+@model string
+@{
+    var icon = Model switch
+    {
+        "Google" => "bi-google",
+        "Facebook" => "bi-facebook",
+        "Twitter" => "bi-twitter-x",
+        "Microsoft" => "bi-microsoft",
+        _ => "bi-box-arrow-in-right",
+    };
 }
-else if (Model == "Facebook")
-{
-    <div class="col-md-4 my-1">
-        <button class="btn-block btn btn-facebook" type="submit" value="@Model"
-                title="Log in using your @Model account" name="provider">
-
-            <i class="fab fa-facebook fa-align-left social-icon"></i> Facebook
-        </button>
-    </div>
-}
-else if (Model == "Twitter")
-{
-    <div class="col-md-4 my-1">
-        <button class="btn-block btn btn-twitter" type="submit" value="@Model"
-                title="Log in using your @Model  account" name="provider">
-
-            <i class="fab fa-twitter fa-align-left social-icon"></i> Twitter
-        </button>
-    </div>
-}
-else if (Model == "Microsoft")
-{
-    <div class="col-md-4 my-1">
-        <button class="btn-block btn btn-microsoft" type="submit" value="@Model"
-                title="Log in using your @Model  account" name="provider">
-
-            <i class="fab fa-microsoft fa-align-left social-icon"></i> Microsoft
-        </button>
-    </div>
-}
-else
-{
-    <div class="col-md-4 my-1">
-        <button class="btn-block btn btn-linkedin" type="submit" name="provider"
-                value="@Model " title="Log in using your @Model  account">
-
-            <i class="fab fa-life-buoy fa-align-left social-icon"></i> Sign in with @Model
-        </button>
-    </div>
-}
+<button type="submit" class="btn-oy btn-oy--ghost provider-btn" name="provider" value="@Model"
+        title="@L["Log in using your {0} account", Model]">
+    <i class="bi @icon" aria-hidden="true"></i> @L["Continue with {0}", Model]
+</button>

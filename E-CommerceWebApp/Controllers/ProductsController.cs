@@ -2,102 +2,126 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Localization;
 
 namespace E_CommerceWebApp.Controllers
 {
-    [Authorize]
+    // storefront actions are anonymous; everything else is store admin only
+    [Authorize(Policy = CustomPolicies.canAccessAdmin)]
     public class ProductsController : Controller
     {
         private readonly IProductRepo _productRepo;
         private readonly ICategoryRepo _categoryRepo;
         private readonly ImageService _imageService;
-        public ProductsController(IProductRepo productRepo, ImageService imageService, ICategoryRepo categoryRepo)
+        private readonly IStringLocalizer<SharedResource> _localizer;
+        private const int relatedCount = 10;
+        private const int adminPageSize = 20;
+        public ProductsController(IProductRepo productRepo, ImageService imageService, ICategoryRepo categoryRepo, IStringLocalizer<SharedResource> localizer)
         {
             _productRepo = productRepo;
             _imageService = imageService;
             _categoryRepo = categoryRepo;
+            _localizer = localizer;
         }
 
-        // GET: Products/ (pageNumber, pageSize)
-        public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 5)
+        // GET: Products/ (admin list)
+        public async Task<IActionResult> Index(string? searchQuery, int pageNumber = 1)
         {
-            int totalRecords = await _productRepo.GetProductCountAsync();
-            int lastPage = (int)Math.Ceiling((double)totalRecords / pageSize);
+            var filter = new ProductFilter { SearchQuery = searchQuery };
+            int totalRecords = await _productRepo.GetFilteredProductCountAsync(filter);
+            int lastPage = Math.Max(1, (int)Math.Ceiling((double)totalRecords / adminPageSize));
+            pageNumber = Math.Clamp(pageNumber, 1, lastPage);
 
-            // checking
-            if (pageNumber < 1) pageNumber = 1;
-            else if (pageNumber > lastPage) pageNumber = lastPage;
-            else if (pageSize > totalRecords) pageSize = totalRecords;
-
-            var products = await _productRepo.GetProductsWithPaginationAsync(null, pageNumber, pageSize);
+            var products = await _productRepo.GetFilteredProductsAsync(filter, pageNumber, adminPageSize);
 
             return View(new PagedViewModel<IEnumerable<Product>>
-                            (products, pageNumber, pageSize, totalRecords, null));
+                            (products, pageNumber, adminPageSize, totalRecords, searchQuery) { Filter = filter });
         }
         [HttpGet]
         [AllowAnonymous]
         // GET: Products/DisplayProducts (pageNumber, pageSize)
         // this function is mainly for normal users
-        public async Task<IActionResult> DisplayProducts(string searchQuery, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, string? tag, int pageNumber = 1, int pageSize = 20)
         {
-            int totalRecords = await _productRepo.GetProductCountAsync();
-            int lastPage = (int)Math.Ceiling((double)totalRecords / pageSize);
+            var filter = new ProductFilter { SearchQuery = searchQuery, CategoryId = categoryId, Tag = tag };
+            int totalRecords = await _productRepo.GetFilteredProductCountAsync(filter);
+            int lastPage = Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize));
 
             // checking
-            if (pageNumber < 1) pageNumber = 1;
-            else if (pageNumber > lastPage) pageNumber = lastPage;
-            else if (pageSize > totalRecords) pageSize = totalRecords;
+            pageNumber = Math.Clamp(pageNumber, 1, lastPage);
 
-            var products = await _productRepo.GetProductsWithPaginationAsync(searchQuery, pageNumber, pageSize);
+            var products = await _productRepo.GetFilteredProductsAsync(filter, pageNumber, pageSize);
 
             return View(new PagedViewModel<IEnumerable<Product>>
-                            (products, pageNumber, pageSize, totalRecords, searchQuery));
+                            (products, pageNumber, pageSize, totalRecords, searchQuery) { Filter = filter });
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any)]
+        // GET: Products/Image/5
+        public async Task<IActionResult> Image(int id)
+        {
+            var imageData = await _productRepo.GetProductImageDataAsync(id);
+            if (imageData == null)
+                return NotFound();
+
+            return File(imageData, "image/jpeg");
         }
         // GET: Products/Create
         public async Task<IActionResult> Create()
         {
-            var createProductViewModel = new CreateProductViewModel();
-            var categoryList = await _categoryRepo.GetAllCategoriesAsync();
-
-            createProductViewModel.Categories = categoryList.Select(
-                c => new SelectListItem
-                {
-                    Text = c.CategoryName,
-                    Value = c.CategoryID.ToString()
-                }
-                ).ToList();
-
-            return View(createProductViewModel);
+            var form = new ProductFormViewModel();
+            await FillCategoriesAsync(form);
+            return View("Form", form);
         }
 
         // POST: Products/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CreateProductViewModel createProductViewModel)
+        public async Task<IActionResult> Create(ProductFormViewModel form)
         {
-            if (ModelState.IsValid)
+            ValidatePhoto(form);
+            if (!ModelState.IsValid)
             {
-                if (!_imageService.CheckImage(createProductViewModel.ProductImage))
-                {
-                    //return error
-                    return View(createProductViewModel);
-                }
-
-                // Add new Product
-                var newProduct = createProductViewModel.toProduct();
-                await _productRepo.AddNewProductAsync(newProduct);
-                // return to index
-                return RedirectToAction(nameof(Index));
+                await FillCategoriesAsync(form);
+                return View("Form", form);
             }
-            return View(createProductViewModel);
+
+            var product = new Product();
+            form.ApplyTo(product);
+            if (form.Photo != null)
+                product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
+
+            await _productRepo.AddNewProductAsync(product);
+            TempData["Notice"] = _localizer["“{0}” was added.", product.ProductName].Value;
+            return RedirectToAction(nameof(Index));
         }
         // GET: Products/Details/5
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int productID)
         {
             var product = await _productRepo.GetProductByIDAsync(productID);
+            if (product == null)
+                return NotFound();
 
-            return View(product);
+            var details = ProductDetails.Parse(product.Details);
+            var viewModel = new ProductDetailsViewModel
+            {
+                Product = product,
+                Details = details,
+                SameCategory = (await _productRepo.GetFilteredProductsAsync(
+                        new ProductFilter { CategoryId = product.CategoryId }, 1, relatedCount + 1))
+                    .Where(p => p.ProductID != product.ProductID).Take(relatedCount),
+            };
+            if (ProductDetails.KanjiFor(details.Origin) != null)
+            {
+                viewModel.SameOrigin = (await _productRepo.GetFilteredProductsAsync(
+                        new ProductFilter { Tag = details.Origin }, 1, relatedCount + 1))
+                    .Where(p => p.ProductID != product.ProductID).Take(relatedCount);
+            }
+            return View(viewModel);
         }
+        // GET: Products/Update/5
         [HttpGet]
         public async Task<IActionResult> Update(int productID)
         {
@@ -106,27 +130,66 @@ namespace E_CommerceWebApp.Controllers
             {
                 return NotFound();
             }
-            return View(product);
+            var form = ProductFormViewModel.From(product);
+            await FillCategoriesAsync(form);
+            return View("Form", form);
         }
-        // Post: Products/Update/5
+        // POST: Products/Update/5
         [HttpPost]
-        public async Task<IActionResult> Update(Product product)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Update(int productID, ProductFormViewModel form)
         {
-            try
+            var product = await _productRepo.GetProductByIDAsync(productID);
+            if (product == null)
+                return NotFound();
+
+            ValidatePhoto(form);
+            if (!ModelState.IsValid)
             {
-                await _productRepo.UpdateProductAsync(product);
+                form.ProductID = productID;
+                form.HasPhoto = product.ProductImageID != null;
+                await FillCategoriesAsync(form);
+                return View("Form", form);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+
+            form.ApplyTo(product);
+            if (form.Photo != null)
+                product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
+
+            await _productRepo.UpdateProductAsync(product);
+            TempData["Notice"] = _localizer["“{0}” was saved.", product.ProductName].Value;
             return RedirectToAction(nameof(Index));
         }
-        // Post: Products/Delete/5
+        // POST: Products/Delete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int productID)
         {
+            var product = await _productRepo.GetProductByIDAsync(productID);
+            if (product == null)
+                return NotFound();
+
             await _productRepo.DeleteProductAsync(productID);
+            TempData["Notice"] = _localizer["“{0}” was deleted.", product.ProductName].Value;
             return RedirectToAction(nameof(Index));
+        }
+
+        private void ValidatePhoto(ProductFormViewModel form)
+        {
+            // the photo is optional, but when one is sent it must be a small png/jpg
+            if (form.Photo != null && !_imageService.CheckImage(form.Photo))
+            {
+                ModelState.AddModelError(nameof(form.Photo),
+                    _localizer["Use a PNG or JPG image up to {0} MB.", ImageService.ImageMaxSizeMB]);
+            }
+        }
+
+        private async Task FillCategoriesAsync(ProductFormViewModel form)
+        {
+            var categories = await _categoryRepo.GetAllCategoriesAsync();
+            form.Categories = categories
+                .Select(c => new SelectListItem(_localizer[c.CategoryName], c.CategoryID.ToString()))
+                .ToList();
         }
     }
 }

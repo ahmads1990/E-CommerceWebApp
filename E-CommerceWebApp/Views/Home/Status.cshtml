@@ -1,0 +1,24 @@
+@model int
+@{
+    bool notFound = Model == 404;
+    bool forbidden = Model == 403;
+    string title = notFound ? L["This shelf is empty"].Value
+                 : forbidden ? L["This aisle is staff only"].Value
+                 : L["Something went wrong"].Value;
+    ViewData["Title"] = title;
+}
+
+<div class="wrap">
+    <section class="status-page" aria-labelledby="status-title">
+        <h1 class="status-page__title" id="status-title">@title</h1>
+        <p class="status-page__lede">
+            @(notFound ? L["We couldn't find that page. It may have moved, or the link is wrong."]
+              : forbidden ? L["You need a store admin account to open this page."]
+              : L["We couldn't finish that request. Try again in a moment, or head back to the shop."])
+        </p>
+        <div class="actions">
+            <a class="btn-oy" asp-area="" asp-controller="Home" asp-action="Index">@L["Back to the shop"]</a>
+            <a class="btn-oy btn-oy--ghost" asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,9 @@
+@* One-shot success / error message after an admin action (TempData) *@
+@if (TempData["Notice"] is string notice)
+{
+    <div class="notice notice--ok" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i><p>@notice</p></div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="notice notice--danger" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><p>@error</p></div>
+}

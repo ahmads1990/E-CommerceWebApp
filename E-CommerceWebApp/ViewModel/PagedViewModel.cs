@@ -9,6 +9,7 @@
         public int TotalPages { get; set; }
         public int TotalRecords { get; set; }
         public string? SearchQuery { get; set; }
+        public ProductFilter Filter { get; set; } = new ProductFilter();
 
         public PagedViewModel(T data, int pageNumber, int pageSize, int totalRecords, string searchQuery)
         {

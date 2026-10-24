@@ -38,6 +38,62 @@ namespace E_CommerceWebApp.Services.Repositories
         {
             return await _dbContext.Products.CountAsync();
         }
+        public async Task<IEnumerable<Product>> GetFilteredProductsAsync(ProductFilter filter, int pageNumber, int pageSize)
+        {
+            int startingIndex = (pageNumber - 1) * pageSize;
+            if (startingIndex < 0) return new List<Product>();
+
+            // images are served by ProductsController.Image, so they aren't loaded here
+            return await ApplyFilter(filter)
+                        .Include(p => p.Category)
+                        .OrderBy(p => p.ProductID)
+                        .Skip(startingIndex)
+                        .Take(pageSize)
+                        .ToListAsync();
+        }
+        public async Task<int> GetFilteredProductCountAsync(ProductFilter filter)
+        {
+            return await ApplyFilter(filter).CountAsync();
+        }
+        public async Task<IEnumerable<Product>> GetProductsByCategoryAsync(int categoryId, int take)
+        {
+            return await _dbContext.Products
+                        .Where(p => p.CategoryId == categoryId)
+                        .OrderBy(p => p.ProductID)
+                        .Take(take)
+                        .ToListAsync();
+        }
+        public async Task<Dictionary<int, int>> GetProductCountPerCategoryAsync()
+        {
+            return await _dbContext.Products
+                        .GroupBy(p => p.CategoryId)
+                        .ToDictionaryAsync(g => g.Key, g => g.Count());
+        }
+        public async Task<IEnumerable<string>> GetAllDetailsAsync()
+        {
+            return await _dbContext.Products
+                        .Where(p => p.Details != null && p.Details != "")
+                        .Select(p => p.Details!)
+                        .ToListAsync();
+        }
+        public async Task<byte[]?> GetProductImageDataAsync(int productID)
+        {
+            return await _dbContext.Products
+                        .Where(p => p.ProductID == productID && p.ProductImage != null)
+                        .Select(p => p.ProductImage!.ImageData)
+                        .FirstOrDefaultAsync();
+        }
+        private IQueryable<Product> ApplyFilter(ProductFilter filter)
+        {
+            var query = _dbContext.Products.AsQueryable();
+            if (!string.IsNullOrEmpty(filter.SearchQuery))
+                query = query.Where(p => p.ProductName.Contains(filter.SearchQuery));
+            if (filter.CategoryId != null)
+                query = query.Where(p => p.CategoryId == filter.CategoryId);
+            if (!string.IsNullOrEmpty(filter.Tag))
+                query = query.Where(p => p.Details != null && p.Details.Contains(filter.Tag));
+            return query;
+        }
         public async Task<Product> GetProductByIDAsync(int productID)
         {
             return await _dbContext.Products
