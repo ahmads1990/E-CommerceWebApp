@@ -1,7 +1,9 @@
-﻿using E_CommerceWebApp.ViewModel;
+using E_CommerceWebApp.Services;
+using E_CommerceWebApp.Services.Interfaces;
+using E_CommerceWebApp.Services.Repositories.Interfaces;
+using E_CommerceWebApp.ViewModel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 
 namespace E_CommerceWebApp.Controllers
@@ -10,70 +12,66 @@ namespace E_CommerceWebApp.Controllers
     [Authorize(Policy = CustomPolicies.canAccessAdmin)]
     public class ProductsController : Controller
     {
-        private readonly IProductRepo _productRepo;
-        private readonly ICategoryRepo _categoryRepo;
+        private readonly IProductService _productService;
         private readonly ILookupRepo _lookupRepo;
         private readonly ImageService _imageService;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private const int relatedCount = 10;
         private const int adminPageSize = 20;
-        public ProductsController(IProductRepo productRepo, ImageService imageService, ICategoryRepo categoryRepo, ILookupRepo lookupRepo, IStringLocalizer<SharedResource> localizer)
+
+        public ProductsController(
+            IProductService productService,
+            ILookupRepo lookupRepo,
+            ImageService imageService,
+            IStringLocalizer<SharedResource> localizer)
         {
-            _productRepo = productRepo;
-            _imageService = imageService;
-            _categoryRepo = categoryRepo;
+            _productService = productService;
             _lookupRepo = lookupRepo;
+            _imageService = imageService;
             _localizer = localizer;
         }
 
         // GET: Products/ (admin list)
         public async Task<IActionResult> Index(string? searchQuery, int pageNumber = 1)
         {
-            var filter = new ProductFilter { SearchQuery = searchQuery };
-            int totalRecords = await _productRepo.GetFilteredProductCountAsync(filter);
-            int lastPage = Math.Max(1, (int)Math.Ceiling((double)totalRecords / adminPageSize));
-            pageNumber = Math.Clamp(pageNumber, 1, lastPage);
-
-            var products = await _productRepo.GetFilteredProductsAsync(filter, pageNumber, adminPageSize);
-
-            return View(new PagedViewModel<IEnumerable<Product>>
-                            (products, pageNumber, adminPageSize, totalRecords, searchQuery) { Filter = filter });
+            var model = await _productService.GetAdminProductsPageAsync(searchQuery, pageNumber, adminPageSize);
+            return View(model);
         }
+
         [HttpGet]
         [AllowAnonymous]
-        // GET: Products/DisplayProducts (pageNumber, pageSize)
-        // this function is mainly for normal users
+        // GET: Products/DisplayProducts
         public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, int? prefectureId, int? dietId, int pageNumber = 1, int pageSize = 20)
         {
-            var filter = new ProductFilter { SearchQuery = searchQuery, CategoryId = categoryId, PrefectureId = prefectureId, DietId = dietId };
-            int totalRecords = await _productRepo.GetFilteredProductCountAsync(filter);
-            int lastPage = Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize));
+            var filter = new ProductFilter
+            {
+                SearchQuery = searchQuery,
+                CategoryId = categoryId,
+                PrefectureId = prefectureId,
+                DietId = dietId
+            };
 
-            // checking
-            pageNumber = Math.Clamp(pageNumber, 1, lastPage);
-
-            var products = await _productRepo.GetFilteredProductsAsync(filter, pageNumber, pageSize);
-
-            return View(new PagedViewModel<IEnumerable<Product>>
-                            (products, pageNumber, pageSize, totalRecords, searchQuery) { Filter = filter });
+            var model = await _productService.GetCatalogPageAsync(filter, pageNumber, pageSize);
+            return View(model);
         }
+
         [HttpGet]
         [AllowAnonymous]
         [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any)]
         // GET: Products/Image/5
         public async Task<IActionResult> Image(int id)
         {
-            var imageData = await _productRepo.GetProductImageDataAsync(id);
+            var imageData = await _productService.GetProductImageAsync(id);
             if (imageData == null)
                 return NotFound();
 
             return File(imageData, "image/jpeg");
         }
+
         // GET: Products/Create
         public async Task<IActionResult> Create()
         {
-            var form = new ProductFormViewModel();
-            await FillOptionsAsync(form);
+            var form = await _productService.PrepareCreateFormAsync();
             return View("Form", form);
         }
 
@@ -86,99 +84,74 @@ namespace E_CommerceWebApp.Controllers
             await ValidatePrefectureAsync(form);
             if (!ModelState.IsValid)
             {
-                await FillOptionsAsync(form);
+                await _productService.FillFormOptionsAsync(form);
                 return View("Form", form);
             }
 
-            var product = new Product();
-            form.ApplyTo(product, await _lookupRepo.GetDietsAsync(), await _lookupRepo.GetAllergensAsync());
-            if (form.Photo != null)
-                product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
-
-            await _productRepo.AddNewProductAsync(product);
+            var product = await _productService.CreateProductAsync(form);
             TempData["Notice"] = _localizer["“{0}” was added.", product.ProductName].Value;
             return RedirectToAction(nameof(Index));
         }
+
         // GET: Products/Details/5
         [AllowAnonymous]
         public async Task<IActionResult> Details(int productID)
         {
-            var product = await _productRepo.GetProductByIDAsync(productID);
-            if (product == null)
+            var viewModel = await _productService.GetProductDetailsAsync(productID, relatedCount);
+            if (viewModel == null)
                 return NotFound();
 
-            var viewModel = new ProductDetailsViewModel
-            {
-                Product = product,
-                SameCategory = (await _productRepo.GetFilteredProductsAsync(
-                        new ProductFilter { CategoryId = product.CategoryId }, 1, relatedCount + 1))
-                    .Where(p => p.ProductID != product.ProductID).Take(relatedCount),
-            };
-            if (product.PrefectureId != null)
-            {
-                viewModel.SameOrigin = (await _productRepo.GetFilteredProductsAsync(
-                        new ProductFilter { PrefectureId = product.PrefectureId }, 1, relatedCount + 1))
-                    .Where(p => p.ProductID != product.ProductID).Take(relatedCount);
-            }
             return View(viewModel);
         }
+
         // GET: Products/Update/5
         [HttpGet]
         public async Task<IActionResult> Update(int productID)
         {
-            var product = await _productRepo.GetProductByIDAsync(productID);
-            if (product == null)
-            {
+            var form = await _productService.PrepareUpdateFormAsync(productID);
+            if (form == null)
                 return NotFound();
-            }
-            var form = ProductFormViewModel.From(product);
-            await FillOptionsAsync(form);
+
             return View("Form", form);
         }
+
         // POST: Products/Update/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(int productID, ProductFormViewModel form)
         {
-            var product = await _productRepo.GetProductByIDAsync(productID);
-            if (product == null)
-                return NotFound();
-
             ValidatePhoto(form);
             await ValidatePrefectureAsync(form);
             if (!ModelState.IsValid)
             {
                 form.ProductID = productID;
-                form.HasPhoto = product.ProductImageID != null;
-                await FillOptionsAsync(form);
+                await _productService.FillFormOptionsAsync(form);
                 return View("Form", form);
             }
 
-            form.ApplyTo(product, await _lookupRepo.GetDietsAsync(), await _lookupRepo.GetAllergensAsync());
-            if (form.Photo != null)
-                product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
+            var product = await _productService.UpdateProductAsync(productID, form);
+            if (product == null)
+                return NotFound();
 
-            await _productRepo.UpdateProductAsync(product);
             TempData["Notice"] = _localizer["“{0}” was saved.", product.ProductName].Value;
             return RedirectToAction(nameof(Index));
         }
+
         // POST: Products/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int productID)
         {
-            var product = await _productRepo.GetProductByIDAsync(productID);
-            if (product == null)
+            bool deleted = await _productService.DeleteProductAsync(productID);
+            if (!deleted)
                 return NotFound();
 
-            await _productRepo.DeleteProductAsync(productID);
-            TempData["Notice"] = _localizer["“{0}” was deleted.", product.ProductName].Value;
+            TempData["Notice"] = _localizer["Product was deleted."].Value;
             return RedirectToAction(nameof(Index));
         }
 
         private void ValidatePhoto(ProductFormViewModel form)
         {
-            // the photo is optional, but when one is sent it must be a small png/jpg
             if (form.Photo != null && !_imageService.CheckImage(form.Photo))
             {
                 ModelState.AddModelError(nameof(form.Photo),
@@ -190,23 +163,6 @@ namespace E_CommerceWebApp.Controllers
         {
             if (form.PrefectureId != null && await _lookupRepo.GetPrefectureAsync(form.PrefectureId.Value) == null)
                 ModelState.AddModelError(nameof(form.PrefectureId), _localizer["Choose a prefecture from the list."]);
-        }
-
-        private async Task FillOptionsAsync(ProductFormViewModel form)
-        {
-            var categories = await _categoryRepo.GetAllCategoriesAsync();
-            form.Categories = categories
-                .Select(c => new SelectListItem(_localizer[c.CategoryName], c.CategoryID.ToString()))
-                .ToList();
-            form.Prefectures = (await _lookupRepo.GetPrefecturesAsync())
-                .Select(p => new SelectListItem($"{_localizer[p.Name]} · {p.Kanji}", p.PrefectureID.ToString()))
-                .ToList();
-            form.Diets = (await _lookupRepo.GetDietsAsync())
-                .Select(d => new SelectListItem(_localizer[d.Name], d.DietID.ToString(), form.DietIds.Contains(d.DietID)))
-                .ToList();
-            form.Allergens = (await _lookupRepo.GetAllergensAsync())
-                .Select(a => new SelectListItem(_localizer[a.Name], a.AllergenID.ToString(), form.AllergenIds.Contains(a.AllergenID)))
-                .ToList();
         }
     }
 }

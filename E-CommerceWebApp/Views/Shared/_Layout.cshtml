@@ -1,4 +1,4 @@
-﻿@using System.Globalization
+@using System.Globalization
 @{
     var uiCulture = CultureInfo.CurrentUICulture;
     var isArabic = uiCulture.TwoLetterISOLanguageName == "ar";
@@ -41,7 +41,7 @@
             <nav class="site-nav" aria-label="@L["Store"]">
                 <a asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
                 <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="prefectures">@L["By prefecture"]</a>
-                <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="Vegan">@L["Vegan"]</a>
+                <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-dietId="2">@L["Vegan"]</a>
             </nav>
 
             <div class="site-tools">
@@ -80,7 +80,7 @@
         <nav class="wrap site-subnav" aria-label="@L["Store"]">
             <a asp-area="" asp-controller="Products" asp-action="DisplayProducts">@L["Shop all"]</a>
             <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="prefectures">@L["By prefecture"]</a>
-            <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="Vegan">@L["Vegan"]</a>
+            <a asp-area="" asp-controller="Products" asp-action="DisplayProducts" asp-route-dietId="2">@L["Vegan"]</a>
         </nav>
     </header>
 

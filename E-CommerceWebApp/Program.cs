@@ -42,6 +42,11 @@ builder.Services.AddScoped<ILookupRepo, LookupRepo>();
 builder.Services.AddScoped<ICartRepo, CartRepo>();
 builder.Services.AddScoped<IOrderRepo, OrderRepo>();
 
+// Application Services
+builder.Services.AddScoped<E_CommerceWebApp.Services.Interfaces.ICartService, E_CommerceWebApp.Services.CartService>();
+builder.Services.AddScoped<E_CommerceWebApp.Services.Interfaces.ICategoryService, E_CommerceWebApp.Services.CategoryService>();
+builder.Services.AddScoped<E_CommerceWebApp.Services.Interfaces.IProductService, E_CommerceWebApp.Services.ProductService>();
+
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 builder.Services.Configure<EmailServerSettings>(builder.Configuration.GetSection("EmailServerSettings"));
 

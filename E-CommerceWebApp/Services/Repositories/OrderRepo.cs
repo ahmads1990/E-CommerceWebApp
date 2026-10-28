@@ -1,4 +1,4 @@
-﻿
+
 using E_CommerceWebApp.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,7 +21,7 @@ namespace E_CommerceWebApp.Services.Repositories
                 OrderItems = cart.CartItems.Select(cartItem => new OrderItem
                 {
                     Amount = cartItem.Amount,
-                    SinglePrice = cartItem.SinglePrice,
+                    SinglePrice = cartItem.Product?.Price ?? cartItem.SinglePrice,
                     ProductID = cartItem.ProductID,
                 }).ToList()
             };
@@ -30,7 +30,7 @@ namespace E_CommerceWebApp.Services.Repositories
             await _dbContext.SaveChangesAsync();
             return order.Entity;
         }
-        public async Task<Order> GetOrderById(int orderId)
+        public async Task<Order?> GetOrderById(int orderId)
         {
             return await _dbContext.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
         }
@@ -40,7 +40,7 @@ namespace E_CommerceWebApp.Services.Repositories
         }
         public async Task<IEnumerable<Order>> GetUserOrdersAsync(string userId)
         {
-            if (string.IsNullOrEmpty(userId)) return null;
+            if (string.IsNullOrEmpty(userId)) return Enumerable.Empty<Order>();
             return await _dbContext.Orders.Where(o => o.UserId == userId).ToListAsync();
         }
         public async Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus newOrderStatus)

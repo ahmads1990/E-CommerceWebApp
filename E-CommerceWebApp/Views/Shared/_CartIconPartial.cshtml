@@ -1,10 +1,11 @@
-﻿@inject ICartRepo CartRepo
+@using E_CommerceWebApp.Services.Interfaces
+@inject ICartService CartService
 @{
     // number of items in the signed-in user's cart (cart id lives in a claim)
     int itemCount = 0;
     if (int.TryParse(User.FindFirst(CustomClaims.CartId)?.Value, out var cartId))
     {
-        itemCount = CartRepo.GetAllCartItems(cartId).Sum(i => i.Amount);
+        itemCount = await CartService.GetCartItemCountAsync(cartId);
     }
 }
 <a class="tool tool--cart" asp-area="" asp-controller="Cart" asp-action="Index" aria-label="@L["Cart, {0} items", itemCount]" data-label-template="@L["Cart, {0} items", "{0}"]">

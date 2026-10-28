@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using E_CommerceWebApp.Models;
+using E_CommerceWebApp.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -7,20 +9,20 @@ namespace E_CommerceWebApp.Controllers
     [Authorize(Policy = CustomPolicies.canAccessAdmin)]
     public class CategoryController : Controller
     {
-        private readonly ICategoryRepo _categoryRepo;
-        private readonly IProductRepo _productRepo;
+        private readonly ICategoryService _categoryService;
         private readonly IStringLocalizer<SharedResource> _localizer;
-        public CategoryController(ICategoryRepo categoryRepo, IProductRepo productRepo, IStringLocalizer<SharedResource> localizer)
+
+        public CategoryController(ICategoryService categoryService, IStringLocalizer<SharedResource> localizer)
         {
-            _categoryRepo = categoryRepo;
-            _productRepo = productRepo;
+            _categoryService = categoryService;
             _localizer = localizer;
         }
+
         // GET: CategoryController
         public async Task<ActionResult> Index()
         {
-            var data = await _categoryRepo.GetAllCategoriesAsync();
-            ViewData["ProductCounts"] = await _productRepo.GetProductCountPerCategoryAsync();
+            var data = await _categoryService.GetAllCategoriesAsync();
+            ViewData["ProductCounts"] = await _categoryService.GetProductCountPerCategoryAsync();
             return View(data);
         }
 
@@ -35,20 +37,25 @@ namespace E_CommerceWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(Category category)
         {
-            await ValidateAsync(category);
+            ModelState.Remove(nameof(Category.Products));
             if (!ModelState.IsValid)
                 return View("Form", category);
 
-            category.CategoryName = category.CategoryName.Trim();
-            await _categoryRepo.AddNewCategoryAsync(category);
-            TempData["Notice"] = _localizer["“{0}” was added.", category.CategoryName].Value;
+            var result = await _categoryService.CreateCategoryAsync(category);
+            if (!result.Success)
+            {
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid category data");
+                return View("Form", category);
+            }
+
+            TempData["Notice"] = _localizer["“{0}” was added.", result.Category!.CategoryName].Value;
             return RedirectToAction(nameof(Index));
         }
 
         // GET: CategoryController/Update/5
         public async Task<ActionResult> Update(int id)
         {
-            var category = await _categoryRepo.GetCategoryWithIDAsync(id);
+            var category = await _categoryService.GetCategoryByIdAsync(id);
             if (category == null)
             {
                 return NotFound();
@@ -61,20 +68,21 @@ namespace E_CommerceWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Update(int id, Category form)
         {
-            var category = await _categoryRepo.GetCategoryWithIDAsync(id);
-            if (category == null)
-                return NotFound();
-
-            form.CategoryID = id;
-            await ValidateAsync(form);
+            ModelState.Remove(nameof(Category.Products));
             if (!ModelState.IsValid)
                 return View("Form", form);
 
-            // change the tracked entity instead of attaching the posted one
-            category.CategoryName = form.CategoryName.Trim();
-            category.Color = form.Color;
-            await _categoryRepo.UpdateCategoryAsync(category);
-            TempData["Notice"] = _localizer["“{0}” was saved.", category.CategoryName].Value;
+            var result = await _categoryService.UpdateCategoryAsync(id, form);
+            if (!result.Success)
+            {
+                if (result.ErrorMessage == "Category not found")
+                    return NotFound();
+
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid category data");
+                return View("Form", form);
+            }
+
+            TempData["Notice"] = _localizer["“{0}” was saved.", result.Category!.CategoryName].Value;
             return RedirectToAction(nameof(Index));
         }
 
@@ -83,36 +91,18 @@ namespace E_CommerceWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
         {
-            var category = await _categoryRepo.GetCategoryWithIDAsync(id);
-            if (category == null)
-                return NotFound();
-
-            // deleting a category cascades to its products, so only empty categories can go
-            var counts = await _productRepo.GetProductCountPerCategoryAsync();
-            if (counts.GetValueOrDefault(id) > 0)
+            var result = await _categoryService.DeleteCategoryAsync(id);
+            if (!result.Success)
             {
-                TempData["Error"] = _localizer["“{0}” still has products. Move or delete them first.", category.CategoryName].Value;
+                if (result.ErrorMessage == "Category not found")
+                    return NotFound();
+
+                TempData["Error"] = result.ErrorMessage;
                 return RedirectToAction(nameof(Index));
             }
 
-            await _categoryRepo.DeleteCategoryAsync(id);
-            TempData["Notice"] = _localizer["“{0}” was deleted.", category.CategoryName].Value;
+            TempData["Notice"] = _localizer["“{0}” was deleted.", result.Category!.CategoryName].Value;
             return RedirectToAction(nameof(Index));
-        }
-
-        private async Task ValidateAsync(Category category)
-        {
-            ModelState.Remove(nameof(Category.Products));
-            if (!Category.Colors.Contains(category.Color))
-                ModelState.AddModelError(nameof(Category.Color), _localizer["Choose a colour."]);
-            if (string.IsNullOrWhiteSpace(category.CategoryName))
-            {
-                ModelState.AddModelError(nameof(Category.CategoryName), _localizer["The {0} field is required.", _localizer["Name"]]);
-                return;
-            }
-            var existing = await _categoryRepo.GetCategoryWithNameAsync(category.CategoryName.Trim());
-            if (existing != null && existing.CategoryID != category.CategoryID)
-                ModelState.AddModelError(nameof(Category.CategoryName), _localizer["An aisle with this name already exists."]);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace E_CommerceWebApp.Services.Repositories
 {
@@ -107,7 +107,7 @@ namespace E_CommerceWebApp.Services.Repositories
         }
         public async Task AddNewProductAsync(Product product)
         {
-            _dbContext.Products.AddAsync(product);
+            await _dbContext.Products.AddAsync(product);
             await _dbContext.SaveChangesAsync();
         }
         public async Task UpdateProductAsync(Product product)

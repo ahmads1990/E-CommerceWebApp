@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Localization;
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
@@ -13,14 +13,14 @@ namespace E_CommerceWebApp.Areas.Identity.Pages.Account
     public class LoginModel : PageModel
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly ICartRepo _cartRepo;
+        private readonly E_CommerceWebApp.Services.Interfaces.ICartService _cartService;
         private readonly ILogger<LoginModel> _logger;
 
-        public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger, ICartRepo cartRepo)
+        public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger, E_CommerceWebApp.Services.Interfaces.ICartService cartService)
         {
             _signInManager = signInManager;
             _logger = logger;
-            _cartRepo = cartRepo;
+            _cartService = cartService;
         }
 
         /// <summary>
@@ -121,16 +121,7 @@ namespace E_CommerceWebApp.Areas.Identity.Pages.Account
                     var cartIdClaim = claims.FirstOrDefault(c => c.Type == CustomClaims.CartId);
                     if (cartIdClaim == null)
                     {
-                        // set a claim for the user 
-                        // get user id
-                        var userIdClaim = user.Id;
-                        // check if user does not have a cart
-                        var userCart = _cartRepo.GetUserCart(userIdClaim);
-
-                        // just incase
-                        if (userCart == null)
-                            // create new cart for user
-                            userCart = _cartRepo.CreateUserCart(userIdClaim);
+                        var userCart = await _cartService.GetOrCreateUserCartAsync(user.Id);
 
                         // create new claim for the user
                         Claim userCartIDClaim = new Claim(CustomClaims.CartId, userCart.Id.ToString());

@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using E_CommerceWebApp.Filters;
+using E_CommerceWebApp.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace E_CommerceWebApp.Controllers
 {
@@ -7,64 +10,65 @@ namespace E_CommerceWebApp.Controllers
     [UserCartFilter]
     public class CartController : Controller
     {
-        private readonly ICartRepo _cartRepo;
+        private readonly ICartService _cartService;
         private readonly ILogger<CartController> _logger;
-        private const int maxAmount = 99;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public CartController(ICartRepo cartRepo, ILogger<CartController> logger)
+        public CartController(ICartService cartService, ILogger<CartController> logger, IStringLocalizer<SharedResource> localizer)
         {
-            _cartRepo = cartRepo;
+            _cartService = cartService;
             _logger = logger;
+            _localizer = localizer;
         }
 
-        public IActionResult Index(int cartId)
+        public async Task<IActionResult> Index(int cartId)
         {
-            // get user cart
-            var userCart = _cartRepo.GetCompleteUserCart(cartId);
+            var userCart = await _cartService.GetCartAsync(cartId);
+            if (userCart == null)
+                return NotFound();
 
             return View(userCart);
         }
-        // for product card
+
+        // for product card (Add to cart via AJAX)
         [HttpPost]
-        public IActionResult UpdateCartItem(int id, int cartId)
+        public async Task<IActionResult> UpdateCartItem(int id, int cartId)
         {
-            bool success = true;
-            try
+            var added = await _cartService.AddProductToCartAsync(cartId, id);
+            if (!added)
             {
-                _cartRepo.AddOrUpdateCartItem(cartId, id);
+                _logger.LogWarning("Adding product {ProductId} to cart {CartId} failed: product not found or invalid cart", id, cartId);
+                return BadRequest(new { success = false, message = _localizer["Product could not be added to cart."].Value });
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Adding product {ProductId} to cart {CartId} failed", id, cartId);
-                success = false;
-            }
-            return Json(new { success });
+
+            int cartCount = await _cartService.GetCartItemCountAsync(cartId);
+            return Json(new { success = true, cartCount });
         }
-        // update
+
+        // update item amount
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UpdateCartItemAmount(int itemID, int amount, int cartId)
+        public async Task<IActionResult> UpdateCartItemAmount(int itemID, int amount, int cartId)
         {
-            // only items in the signed-in user's own cart
-            if (!OwnsItem(itemID, cartId))
+            bool updated = await _cartService.UpdateItemQuantityAsync(cartId, itemID, amount);
+            if (!updated)
                 return NotFound();
 
-            _cartRepo.UpdateCartItemAmount(itemID, Math.Clamp(amount, 1, maxAmount));
-            return RedirectToAction(nameof(Index));
-        }
-        // delete
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult RemoveCartItem(int id, int cartId)
-        {
-            if (!OwnsItem(id, cartId))
-                return NotFound();
-
-            _cartRepo.RemoveCartItem(id);
+            TempData["Notice"] = _localizer["Cart updated."].Value;
             return RedirectToAction(nameof(Index));
         }
 
-        private bool OwnsItem(int itemId, int cartId) =>
-            _cartRepo.GetCartItemByID(itemId)?.CartID == cartId;
+        // remove item
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveCartItem(int id, int cartId)
+        {
+            bool removed = await _cartService.RemoveItemAsync(cartId, id);
+            if (!removed)
+                return NotFound();
+
+            TempData["Notice"] = _localizer["Item removed from cart."].Value;
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
