@@ -1,12 +1,13 @@
 namespace E_CommerceWebApp.ViewModel
 {
-    // Catalog filters; Tag matches text inside Product.Details (a prefecture or diet label)
+    // Catalog filters
     public class ProductFilter
     {
         public string? SearchQuery { get; set; }
         public int? CategoryId { get; set; }
-        public string? Tag { get; set; }
+        public int? PrefectureId { get; set; }
+        public int? DietId { get; set; }
 
-        public bool IsEmpty => string.IsNullOrEmpty(SearchQuery) && CategoryId == null && string.IsNullOrEmpty(Tag);
+        public bool IsEmpty => string.IsNullOrEmpty(SearchQuery) && CategoryId == null && PrefectureId == null && DietId == null;
     }
 }

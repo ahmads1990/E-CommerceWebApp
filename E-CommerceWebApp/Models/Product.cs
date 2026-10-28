@@ -8,10 +8,15 @@ namespace E_CommerceWebApp.Models
         [Required]
         public string ProductName { get; set; }
         public string Description { get; set; }
-        public string? Details { get; set; }
         public decimal Price { get; set; }
+        [MaxLength(100)]
+        public string? Size { get; set; }
         // nav prop
         public int CategoryId { get; set; }
         public Category Category { get; set; }
+        public int? PrefectureId { get; set; }
+        public Prefecture? Prefecture { get; set; }
+        public ICollection<Diet> Diets { get; set; } = new List<Diet>();
+        public ICollection<Allergen> Allergens { get; set; } = new List<Allergen>();
     }
 }

@@ -46,6 +46,9 @@ namespace E_CommerceWebApp.Services.Repositories
             // images are served by ProductsController.Image, so they aren't loaded here
             return await ApplyFilter(filter)
                         .Include(p => p.Category)
+                        .Include(p => p.Prefecture)
+                        .Include(p => p.Diets)
+                        .AsSplitQuery()
                         .OrderBy(p => p.ProductID)
                         .Skip(startingIndex)
                         .Take(pageSize)
@@ -59,6 +62,9 @@ namespace E_CommerceWebApp.Services.Repositories
         {
             return await _dbContext.Products
                         .Where(p => p.CategoryId == categoryId)
+                        .Include(p => p.Prefecture)
+                        .Include(p => p.Diets)
+                        .AsSplitQuery()
                         .OrderBy(p => p.ProductID)
                         .Take(take)
                         .ToListAsync();
@@ -68,13 +74,6 @@ namespace E_CommerceWebApp.Services.Repositories
             return await _dbContext.Products
                         .GroupBy(p => p.CategoryId)
                         .ToDictionaryAsync(g => g.Key, g => g.Count());
-        }
-        public async Task<IEnumerable<string>> GetAllDetailsAsync()
-        {
-            return await _dbContext.Products
-                        .Where(p => p.Details != null && p.Details != "")
-                        .Select(p => p.Details!)
-                        .ToListAsync();
         }
         public async Task<byte[]?> GetProductImageDataAsync(int productID)
         {
@@ -90,14 +89,20 @@ namespace E_CommerceWebApp.Services.Repositories
                 query = query.Where(p => p.ProductName.Contains(filter.SearchQuery));
             if (filter.CategoryId != null)
                 query = query.Where(p => p.CategoryId == filter.CategoryId);
-            if (!string.IsNullOrEmpty(filter.Tag))
-                query = query.Where(p => p.Details != null && p.Details.Contains(filter.Tag));
+            if (filter.PrefectureId != null)
+                query = query.Where(p => p.PrefectureId == filter.PrefectureId);
+            if (filter.DietId != null)
+                query = query.Where(p => p.Diets.Any(d => d.DietID == filter.DietId));
             return query;
         }
         public async Task<Product> GetProductByIDAsync(int productID)
         {
             return await _dbContext.Products
                     .Include(p => p.Category)
+                    .Include(p => p.Prefecture)
+                    .Include(p => p.Diets)
+                    .Include(p => p.Allergens)
+                    .AsSplitQuery()
                     .FirstOrDefaultAsync(p => p.ProductID == productID);
         }
         public async Task AddNewProductAsync(Product product)
@@ -107,7 +112,9 @@ namespace E_CommerceWebApp.Services.Repositories
         }
         public async Task UpdateProductAsync(Product product)
         {
-            _dbContext.Products.Update(product);
+            // products loaded by GetProductByIDAsync are already tracked, diets/allergens included
+            if (_dbContext.Entry(product).State == EntityState.Detached)
+                _dbContext.Products.Update(product);
             await _dbContext.SaveChangesAsync();
         }
         public async Task DeleteProductAsync(int productID)

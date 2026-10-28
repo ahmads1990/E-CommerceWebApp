@@ -15,6 +15,9 @@ namespace E_CommerceWebApp.Services
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Prefecture> Prefectures { get; set; }
+        public DbSet<Diet> Diets { get; set; }
+        public DbSet<Allergen> Allergens { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -38,6 +41,40 @@ namespace E_CommerceWebApp.Services
             modelBuilder.Entity<OrderItem>()
                 .Property(o => o.SinglePrice)
                 .HasPrecision(18, 2);
+
+            // lookup tables
+            modelBuilder.Entity<Prefecture>(e =>
+            {
+                e.HasIndex(p => p.Name).IsUnique();
+                e.HasData(ReferenceDataSeed.Prefectures);
+            });
+            modelBuilder.Entity<Diet>(e =>
+            {
+                e.HasIndex(d => d.Name).IsUnique();
+                e.HasData(ReferenceDataSeed.Diets);
+            });
+            modelBuilder.Entity<Allergen>(e =>
+            {
+                e.HasIndex(a => a.Name).IsUnique();
+                e.HasData(ReferenceDataSeed.Allergens);
+            });
+
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.Prefecture)
+                .WithMany(p => p.Products)
+                .OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<Product>()
+                .HasMany(p => p.Diets)
+                .WithMany(d => d.Products)
+                .UsingEntity(j => j.ToTable("ProductDiets"));
+            modelBuilder.Entity<Product>()
+                .HasMany(p => p.Allergens)
+                .WithMany(a => a.Products)
+                .UsingEntity(j => j.ToTable("ProductAllergens"));
+
+            modelBuilder.Entity<Category>()
+                .Property(c => c.Color)
+                .HasDefaultValue("ume");
         }
     }
 }

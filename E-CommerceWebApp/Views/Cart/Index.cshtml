@@ -26,9 +26,8 @@
                 @foreach (var item in items)
                 {
                     var product = item.Product;
-                    var details = ProductDetails.Parse(product.Details);
                     var lineTotal = product.Price * item.Amount;
-                    <li class="line @Hues.ForCategory(product.Category)">
+                    <li class="line hue-@product.Category.Color">
                         <a class="line__photo" asp-controller="Products" asp-action="Details" asp-route-productID="@product.ProductID" tabindex="-1" aria-hidden="true">
                             @if (product.ProductImageID != null)
                             {
@@ -37,9 +36,9 @@
                         </a>
                         <div class="line__info">
                             <a class="line__name" lang="en" dir="auto" asp-controller="Products" asp-action="Details" asp-route-productID="@product.ProductID">@product.ProductName</a>
-                            @if (details.Origin != null)
+                            @if (product.Prefecture != null)
                             {
-                                <p class="line__meta">@L["From {0}", L[details.Origin]]</p>
+                                <p class="line__meta">@L["From {0}", L[product.Prefecture.Name]]</p>
                             }
                             <p class="line__meta" dir="ltr">$@product.Price.ToString("0.00") @L["each"]</p>
                         </div>

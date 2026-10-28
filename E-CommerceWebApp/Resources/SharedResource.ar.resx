@@ -4,6 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="1 Bag (40g)" xml:space="preserve"><value>كيس واحد (40 غ)</value></data>
   <data name="A demo store built for a portfolio. Product names, descriptions and photos are used for illustration only; nothing here is for sale." xml:space="preserve"><value>متجر تجريبي ضمن معرض أعمال. أسماء المنتجات وأوصافها وصورها للتوضيح فقط، ولا يوجد هنا شيء للبيع.</value></data>
   <data name="About" xml:space="preserve"><value>عن المتجر</value></data>
   <data name="Account" xml:space="preserve"><value>الحساب</value></data>
@@ -32,6 +33,7 @@
   <data name="Aomori" xml:space="preserve"><value>آوموري</value></data>
   <data name="Back to log in" xml:space="preserve"><value>العودة لتسجيل الدخول</value></data>
   <data name="Back to the shop" xml:space="preserve"><value>العودة إلى المتجر</value></data>
+  <data name="Beni" xml:space="preserve"><value>بيني (برتقالي محمر)</value></data>
   <data name="Birth date" xml:space="preserve"><value>تاريخ الميلاد</value></data>
   <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
   <data name="Browse by prefecture" xml:space="preserve"><value>تصفح حسب المحافظة</value></data>
@@ -45,7 +47,10 @@
   <data name="Checkout is not built yet, so no payment details are ever asked for or stored." xml:space="preserve"><value>لم تُبنَ صفحة الدفع بعد، لذا لا نطلب أي بيانات دفع ولا نخزنها.</value></data>
   <data name="Chiba" xml:space="preserve"><value>تشيبا</value></data>
   <data name="Chips &amp; Savory Snacks" xml:space="preserve"><value>رقائق ووجبات مالحة</value></data>
+  <data name="Choose a colour." xml:space="preserve"><value>اختر لونًا.</value></data>
+  <data name="Choose a prefecture from the list." xml:space="preserve"><value>اختر محافظة من القائمة.</value></data>
   <data name="Choose an aisle" xml:space="preserve"><value>اختر ممرًا</value></data>
+  <data name="Colour" xml:space="preserve"><value>اللون</value></data>
   <data name="Confirm my account" xml:space="preserve"><value>تأكيد حسابي</value></data>
   <data name="Confirm password" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
   <data name="Confirm your email" xml:space="preserve"><value>أكّد بريدك الإلكتروني</value></data>
@@ -107,6 +112,7 @@
   <data name="Kanagawa" xml:space="preserve"><value>كاناغاوا</value></data>
   <data name="Keep a cart of snacks to try" xml:space="preserve"><value>احتفظ بسلة من الوجبات لتجربتها</value></data>
   <data name="Keep shopping" xml:space="preserve"><value>مواصلة التسوق</value></data>
+  <data name="Kinako" xml:space="preserve"><value>كيناكو (بني)</value></data>
   <data name="Kochi" xml:space="preserve"><value>كوتشي</value></data>
   <data name="Kumamoto" xml:space="preserve"><value>كوماموتو</value></data>
   <data name="Kyoto" xml:space="preserve"><value>كيوتو</value></data>
@@ -121,6 +127,7 @@
   <data name="Male" xml:space="preserve"><value>ذكر</value></data>
   <data name="Manage categories" xml:space="preserve"><value>إدارة الممرات</value></data>
   <data name="Manage products" xml:space="preserve"><value>إدارة المنتجات</value></data>
+  <data name="Matcha" xml:space="preserve"><value>ماتشا (أخضر)</value></data>
   <data name="Matcha, senbei, yuzu…" xml:space="preserve"><value>ماتشا، سينبي، يوزو…</value></data>
   <data name="Mie" xml:space="preserve"><value>ميه</value></data>
   <data name="Milk" xml:space="preserve"><value>حليب</value></data>
@@ -145,6 +152,7 @@
   <data name="No snacks match these filters. Try another, or browse everything." xml:space="preserve"><value>لا توجد وجبات تطابق هذه التصفية. جرّب غيرها أو تصفح الكل.</value></data>
   <data name="No snacks match “{0}”. Try a shorter word, or browse everything." xml:space="preserve"><value>لا توجد وجبات تطابق «{0}». جرّب كلمة أقصر أو تصفح الكل.</value></data>
   <data name="None listed" xml:space="preserve"><value>غير مذكورة</value></data>
+  <data name="Not from one prefecture" xml:space="preserve"><value>ليس من محافظة واحدة</value></data>
   <data name="Nothing here yet" xml:space="preserve"><value>لا شيء هنا بعد</value></data>
   <data name="Oita" xml:space="preserve"><value>أويتا</value></data>
   <data name="Okayama" xml:space="preserve"><value>أوكاياما</value></data>
@@ -162,6 +170,7 @@
   <data name="Phone number" xml:space="preserve"><value>رقم الهاتف</value></data>
   <data name="Photo" xml:space="preserve"><value>الصورة</value></data>
   <data name="Pick a prefecture or an aisle and add a few snacks to try." xml:space="preserve"><value>اختر محافظة أو ممرًا وأضف بعض الوجبات لتجربتها.</value></data>
+  <data name="Prefecture" xml:space="preserve"><value>المحافظة</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="Price" xml:space="preserve"><value>السعر</value></data>
   <data name="Price (USD)" xml:space="preserve"><value>السعر (دولار أمريكي)</value></data>
@@ -180,6 +189,7 @@
   <data name="Results for “{0}”" xml:space="preserve"><value>نتائج «{0}»</value></data>
   <data name="Saga" xml:space="preserve"><value>ساغا</value></data>
   <data name="Saitama" xml:space="preserve"><value>سايتاما</value></data>
+  <data name="Sakura" xml:space="preserve"><value>ساكورا (وردي)</value></data>
   <data name="Save changes" xml:space="preserve"><value>حفظ التغييرات</value></data>
   <data name="Save snacks to your cart and check out later." xml:space="preserve"><value>احفظ الوجبات في سلتك وأكمل الشراء لاحقًا.</value></data>
   <data name="Search" xml:space="preserve"><value>بحث</value></data>
@@ -187,11 +197,11 @@
   <data name="Search snacks" xml:space="preserve"><value>ابحث عن وجبات خفيفة</value></data>
   <data name="See all" xml:space="preserve"><value>عرض الكل</value></data>
   <data name="See all snacks" xml:space="preserve"><value>عرض كل الوجبات</value></data>
-  <data name="Separate parts with #, for example: Product of Kyoto Prefecture#Common Allergens:Milk, Wheat#Vegetarian#1 Bag (40g)" xml:space="preserve"><value>افصل الأجزاء بعلامة #، مثلًا: Product of Kyoto Prefecture#Common Allergens:Milk, Wheat#Vegetarian#1 Bag (40g)</value></data>
   <data name="Sesame" xml:space="preserve"><value>سمسم</value></data>
   <data name="Shiga" xml:space="preserve"><value>شيغا</value></data>
   <data name="Shimane" xml:space="preserve"><value>شيماني</value></data>
   <data name="Shipping" xml:space="preserve"><value>الشحن</value></data>
+  <data name="Shiso" xml:space="preserve"><value>شيسو (بنفسجي)</value></data>
   <data name="Shizuoka" xml:space="preserve"><value>شيزوكا</value></data>
   <data name="Shop" xml:space="preserve"><value>تسوّق</value></data>
   <data name="Shop all" xml:space="preserve"><value>تسوّق الكل</value></data>
@@ -201,8 +211,8 @@
   <data name="Snacks from {0}" xml:space="preserve"><value>وجبات من {0}</value></data>
   <data name="Snacks you add to your cart are saved to your account so they are still there next time you log in." xml:space="preserve"><value>تُحفظ الوجبات التي تضيفها إلى سلتك في حسابك لتجدها عند تسجيل الدخول مرة أخرى.</value></data>
   <data name="Something went wrong" xml:space="preserve"><value>حدث خطأ ما</value></data>
+  <data name="Sora" xml:space="preserve"><value>سورا (أزرق)</value></data>
   <data name="Soy" xml:space="preserve"><value>صويا</value></data>
-  <data name="Specs" xml:space="preserve"><value>المواصفات</value></data>
   <data name="Store" xml:space="preserve"><value>المتجر</value></data>
   <data name="Store admin" xml:space="preserve"><value>إدارة المتجر</value></data>
   <data name="Subtotal" xml:space="preserve"><value>المجموع الفرعي</value></data>
@@ -236,6 +246,7 @@
   <data name="Try again" xml:space="preserve"><value>حاول مجددًا</value></data>
   <data name="Try another search, or add a new product." xml:space="preserve"><value>جرّب بحثًا آخر أو أضف منتجًا جديدًا.</value></data>
   <data name="Two-factor authentication" xml:space="preserve"><value>المصادقة الثنائية</value></data>
+  <data name="Ume" xml:space="preserve"><value>أومي (قرمزي)</value></data>
   <data name="Unexpected error when trying to set first name." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ الاسم.</value></data>
   <data name="Unexpected error when trying to set gender." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ الجنس.</value></data>
   <data name="Unexpected error when trying to set phone number." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ رقم الهاتف.</value></data>

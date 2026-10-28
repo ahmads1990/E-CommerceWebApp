@@ -2,6 +2,7 @@
 using E_CommerceWebApp.Services;
 using E_CommerceWebApp.Services.Repositories;
 using E_CommerceWebApp.Services.Repositories.Interfaces;
+using E_CommerceWebApp.ViewModel;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel;
@@ -30,7 +31,8 @@ namespace E_CommerceWebApp.Tests
                     ProductImage = null,
                     Price = 10,
                     Description = "product1 Description",
-                    CategoryId = 1
+                    CategoryId = 1,
+                    PrefectureId = 40 // Fukuoka, seeded by the model
                 },
                 new Product
                 {
@@ -58,7 +60,9 @@ namespace E_CommerceWebApp.Tests
             {
                 context.Database.EnsureCreated();
                 context.Categories.Add(new Category { CategoryID = 1, CategoryName = "category1" });
-                context.Products.AddRange(GetProductsSeedData());
+                var products = GetProductsSeedData().ToList();
+                products[0].Diets.Add(context.Diets.Single(d => d.Name == "Vegan"));
+                context.Products.AddRange(products);
                 context.SaveChanges();
             }
             // testing context
@@ -150,6 +154,55 @@ namespace E_CommerceWebApp.Tests
             };
 
             Assert.DoesNotThrow(() => productRepo.UpdateProductAsync(product));
+        }
+        [Test]
+        public async Task GetFilteredProducts_ByPrefecture_OnlyThatPrefecture()
+        {
+            productRepo = new ProductRepo(dbContext);
+
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { PrefectureId = 40 }, 1, 10);
+
+            Assert.That(result.Select(p => p.ProductID), Is.EqualTo(new[] { 100 }));
+            Assert.That(result.Single().Prefecture!.Kanji, Is.EqualTo("福岡"));
+        }
+        [Test]
+        public async Task GetFilteredProducts_ByDiet_OnlyProductsWithThatDiet()
+        {
+            productRepo = new ProductRepo(dbContext);
+            int vegan = dbContext.Diets.Single(d => d.Name == "Vegan").DietID;
+
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { DietId = vegan }, 1, 10);
+
+            Assert.That(result.Select(p => p.ProductID), Is.EqualTo(new[] { 100 }));
+            Assert.That(await productRepo.GetFilteredProductCountAsync(new ProductFilter { DietId = vegan }), Is.EqualTo(1));
+        }
+        [Test]
+        public async Task UpdateProduct_ChangedDietsAndAllergens_Saved()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var product = await productRepo.GetProductByIDAsync(100);
+
+            product.Diets.Clear();
+            product.Diets.Add(dbContext.Diets.Single(d => d.Name == "Gluten-Free"));
+            product.Allergens.Add(dbContext.Allergens.Single(a => a.Name == "Soy"));
+            await productRepo.UpdateProductAsync(product);
+
+            var saved = await new ProductRepo(new ApplicationDBContext(
+                new DbContextOptionsBuilder<ApplicationDBContext>().UseSqlite(connection).Options)).GetProductByIDAsync(100);
+            Assert.That(saved.Diets.Select(d => d.Name), Is.EqualTo(new[] { "Gluten-Free" }));
+            Assert.That(saved.Allergens.Select(a => a.Name), Is.EqualTo(new[] { "Soy" }));
+        }
+        [Test]
+        public async Task LookupRepo_InUse_OnlyListsUsedPrefecturesAndDiets()
+        {
+            var lookupRepo = new LookupRepo(dbContext);
+
+            var prefectures = await lookupRepo.GetTopPrefecturesAsync(12);
+            var diets = await lookupRepo.GetDietsInUseAsync();
+
+            Assert.That(prefectures.Select(p => p.Name), Is.EqualTo(new[] { "Fukuoka" }));
+            Assert.That(diets.Select(d => d.Name), Is.EqualTo(new[] { "Vegan" }));
+            Assert.That((await lookupRepo.GetPrefecturesAsync()).Count(), Is.EqualTo(47));
         }
     }
 }

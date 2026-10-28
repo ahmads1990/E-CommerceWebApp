@@ -51,7 +51,6 @@
                 <tbody>
                     @foreach (var item in Model.Data)
                     {
-                        var origin = ProductDetails.Parse(item.Details).Origin;
                         <tr>
                             <td class="table-oy__thumb">
                                 @if (item.ProductImageID != null)
@@ -64,8 +63,8 @@
                                 }
                             </td>
                             <td class="table-oy__main"><a asp-action="Details" asp-route-productID="@item.ProductID" lang="en" dir="auto">@item.ProductName</a></td>
-                            <td><span class="dot @Hues.ForCategory(item.Category)" aria-hidden="true"></span>@L[item.Category.CategoryName]</td>
-                            <td>@(origin != null ? L[origin].Value : "—")</td>
+                            <td><span class="dot hue-@item.Category.Color" aria-hidden="true"></span>@L[item.Category.CategoryName]</td>
+                            <td>@(item.Prefecture != null ? L[item.Prefecture.Name].Value : "—")</td>
                             <td class="num" dir="ltr">$@item.Price.ToString("0.00")</td>
                             <td class="table-oy__actions">
                                 <a class="link-btn" asp-action="Update" asp-route-productID="@item.ProductID"><i class="bi bi-pencil" aria-hidden="true"></i> @L["Edit"]</a>

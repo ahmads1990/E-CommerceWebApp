@@ -664,6 +664,15 @@ a.cell:hover .cell__photo { transform: scale(1.06) rotate(-2deg); }
 .check { display: inline-flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 500; }
 .check input { inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--accent); margin: 0; }
 .radio-row { display: flex; gap: var(--s5); flex-wrap: wrap; min-height: 2.875rem; align-items: center; }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--s2) var(--s4); }
+.check-grid .check { min-height: 2rem; }
+/* colour picker: one swatch per compartment hue */
+.swatches { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.swatch__dot { display: block; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background: var(--hue); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--dur-1); }
+.swatch input:checked + .swatch__dot { box-shadow: 0 0 0 2px var(--ink); }
+.swatch input:focus-visible + .swatch__dot { box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--accent-soft); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
 .btn-oy--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-oy--danger:hover { background: color-mix(in srgb, var(--danger) 85%, #000); border-color: color-mix(in srgb, var(--danger) 85%, #000); color: #fff; }

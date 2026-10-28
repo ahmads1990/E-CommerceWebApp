@@ -43,7 +43,7 @@
                     {
                         int count = counts.GetValueOrDefault(item.CategoryID);
                         <tr>
-                            <td class="table-oy__main"><span class="dot @Hues.ForCategory(item)" aria-hidden="true"></span>@L[item.CategoryName]</td>
+                            <td class="table-oy__main"><span class="dot hue-@item.Color" aria-hidden="true"></span>@L[item.CategoryName]</td>
                             <td class="num">@count</td>
                             <td class="table-oy__actions">
                                 <a class="link-btn" asp-action="Update" asp-route-id="@item.CategoryID"><i class="bi bi-pencil" aria-hidden="true"></i> @L["Edit"]</a>

@@ -42,11 +42,38 @@
                 <textarea class="textarea" asp-for="Description" rows="5" dir="auto"></textarea>
                 <span class="field__error" asp-validation-for="Description"></span>
             </div>
-            <div class="field">
-                <label class="field__label" asp-for="Details">@L["Specs"]</label>
-                <textarea class="textarea" asp-for="Details" rows="3" dir="ltr" aria-describedby="details-hint"></textarea>
-                <p class="field__hint" id="details-hint">@L["Separate parts with #, for example: Product of Kyoto Prefecture#Common Allergens:Milk, Wheat#Vegetarian#1 Bag (40g)"]</p>
+            <div class="form__pair">
+                <div class="field">
+                    <label class="field__label" asp-for="PrefectureId">@L["Prefecture"]</label>
+                    <select class="select input" asp-for="PrefectureId" asp-items="Model.Prefectures">
+                        <option value="">@L["Not from one prefecture"]</option>
+                    </select>
+                    <span class="field__error" asp-validation-for="PrefectureId"></span>
+                </div>
+                <div class="field">
+                    <label class="field__label" asp-for="Size">@L["Size"]</label>
+                    <input class="input" asp-for="Size" dir="auto" placeholder="@L["1 Bag (40g)"]" />
+                    <span class="field__error" asp-validation-for="Size"></span>
+                </div>
             </div>
+            <fieldset class="field">
+                <legend class="field__label">@L["Diet"]</legend>
+                <div class="check-grid">
+                    @foreach (var diet in Model.Diets)
+                    {
+                        <label class="check"><input type="checkbox" name="@nameof(Model.DietIds)" value="@diet.Value" checked="@diet.Selected" /> <span>@diet.Text</span></label>
+                    }
+                </div>
+            </fieldset>
+            <fieldset class="field">
+                <legend class="field__label">@L["Allergens"]</legend>
+                <div class="check-grid">
+                    @foreach (var allergen in Model.Allergens)
+                    {
+                        <label class="check"><input type="checkbox" name="@nameof(Model.AllergenIds)" value="@allergen.Value" checked="@allergen.Selected" /> <span>@allergen.Text</span></label>
+                    }
+                </div>
+            </fieldset>
             <div class="actions">
                 <button class="btn-oy" type="submit">@(isNew ? L["Add product"] : L["Save changes"])</button>
                 <a class="btn-oy btn-oy--ghost" asp-action="Index">@L["Cancel"]</a>

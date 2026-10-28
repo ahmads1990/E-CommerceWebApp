@@ -1,9 +1,8 @@
 @model E_CommerceWebApp.ViewModel.ProductDetailsViewModel
 @{
     var product = Model.Product;
-    var details = Model.Details;
-    var kanji = ProductDetails.KanjiFor(details.Origin);
-    var hue = Hues.ForCategory(product.Category);
+    var prefecture = product.Prefecture;
+    var hue = "hue-" + product.Category.Color;
     ViewData["Title"] = product.ProductName;
 }
 
@@ -28,18 +27,11 @@
 
         <div class="pdp__info">
             <h1 class="pdp__name" id="pdp-name" lang="en" dir="auto">@product.ProductName</h1>
-            @if (details.Origin != null)
+            @if (prefecture != null)
             {
                 <p class="pdp__origin">
-                    @if (kanji != null)
-                    {
-                        <span class="pdp__kanji" lang="ja" dir="ltr">@kanji</span>
-                        <a asp-action="DisplayProducts" asp-route-tag="@details.Origin">@L["From {0}", L[details.Origin]]</a>
-                    }
-                    else
-                    {
-                        @L["From {0}", L[details.Origin]]
-                    }
+                    <span class="pdp__kanji" lang="ja" dir="ltr">@prefecture.Kanji</span>
+                    <a asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">@L["From {0}", L[prefecture.Name]]</a>
                 </p>
             }
             <p class="pdp__price" dir="ltr">$@product.Price.ToString("0.00")</p>
@@ -51,14 +43,14 @@
             }
 
             <dl class="specs">
-                @if (details.Diets.Count > 0)
+                @if (product.Diets.Count > 0)
                 {
-                    <div><dt>@L["Diet"]</dt><dd>@string.Join(" · ", details.Diets.Select(d => L[d].Value))</dd></div>
+                    <div><dt>@L["Diet"]</dt><dd>@string.Join(" · ", product.Diets.OrderBy(d => d.DietID).Select(d => L[d.Name].Value))</dd></div>
                 }
-                <div><dt>@L["Allergens"]</dt><dd>@(details.Allergens.Count > 0 ? string.Join(", ", details.Allergens.Select(a => L[a].Value)) : L["None listed"].Value)</dd></div>
-                @if (details.Size != null)
+                <div><dt>@L["Allergens"]</dt><dd>@(product.Allergens.Count > 0 ? string.Join(", ", product.Allergens.OrderBy(a => a.AllergenID).Select(a => L[a.Name].Value)) : L["None listed"].Value)</dd></div>
+                @if (product.Size != null)
                 {
-                    <div><dt>@L["Size"]</dt><dd dir="auto">@details.Size</dd></div>
+                    <div><dt>@L["Size"]</dt><dd dir="auto">@product.Size</dd></div>
                 }
                 <div><dt>@L["Aisle"]</dt><dd><a asp-action="DisplayProducts" asp-route-categoryId="@product.CategoryId">@L[product.Category.CategoryName]</a></dd></div>
             </dl>
@@ -72,8 +64,8 @@
     <section class="aisle hue-matcha" aria-labelledby="same-origin">
         <div class="wrap">
             <header class="aisle__head">
-                <h2 class="aisle__title" id="same-origin"><span class="aisle__swatch" aria-hidden="true"></span>@L["More from {0}", L[details.Origin!]]</h2>
-                <a class="aisle__more" asp-action="DisplayProducts" asp-route-tag="@details.Origin">@L["See all"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+                <h2 class="aisle__title" id="same-origin"><span class="aisle__swatch" aria-hidden="true"></span>@L["More from {0}", L[prefecture!.Name]]</h2>
+                <a class="aisle__more" asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">@L["See all"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
             </header>
             <div class="shelf" role="list">
                 @foreach (var p in Model.SameOrigin)

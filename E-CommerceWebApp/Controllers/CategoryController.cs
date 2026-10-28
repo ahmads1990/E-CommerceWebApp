@@ -35,7 +35,7 @@ namespace E_CommerceWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(Category category)
         {
-            await ValidateNameAsync(category);
+            await ValidateAsync(category);
             if (!ModelState.IsValid)
                 return View("Form", category);
 
@@ -66,12 +66,13 @@ namespace E_CommerceWebApp.Controllers
                 return NotFound();
 
             form.CategoryID = id;
-            await ValidateNameAsync(form);
+            await ValidateAsync(form);
             if (!ModelState.IsValid)
                 return View("Form", form);
 
-            // only the name is editable; change the tracked entity instead of attaching the posted one
+            // change the tracked entity instead of attaching the posted one
             category.CategoryName = form.CategoryName.Trim();
+            category.Color = form.Color;
             await _categoryRepo.UpdateCategoryAsync(category);
             TempData["Notice"] = _localizer["“{0}” was saved.", category.CategoryName].Value;
             return RedirectToAction(nameof(Index));
@@ -99,9 +100,11 @@ namespace E_CommerceWebApp.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task ValidateNameAsync(Category category)
+        private async Task ValidateAsync(Category category)
         {
             ModelState.Remove(nameof(Category.Products));
+            if (!Category.Colors.Contains(category.Color))
+                ModelState.AddModelError(nameof(Category.Color), _localizer["Choose a colour."]);
             if (string.IsNullOrWhiteSpace(category.CategoryName))
             {
                 ModelState.AddModelError(nameof(Category.CategoryName), _localizer["The {0} field is required.", _localizer["Name"]]);

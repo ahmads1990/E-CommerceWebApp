@@ -12,15 +12,17 @@ namespace E_CommerceWebApp.Controllers
     {
         private readonly IProductRepo _productRepo;
         private readonly ICategoryRepo _categoryRepo;
+        private readonly ILookupRepo _lookupRepo;
         private readonly ImageService _imageService;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private const int relatedCount = 10;
         private const int adminPageSize = 20;
-        public ProductsController(IProductRepo productRepo, ImageService imageService, ICategoryRepo categoryRepo, IStringLocalizer<SharedResource> localizer)
+        public ProductsController(IProductRepo productRepo, ImageService imageService, ICategoryRepo categoryRepo, ILookupRepo lookupRepo, IStringLocalizer<SharedResource> localizer)
         {
             _productRepo = productRepo;
             _imageService = imageService;
             _categoryRepo = categoryRepo;
+            _lookupRepo = lookupRepo;
             _localizer = localizer;
         }
 
@@ -41,9 +43,9 @@ namespace E_CommerceWebApp.Controllers
         [AllowAnonymous]
         // GET: Products/DisplayProducts (pageNumber, pageSize)
         // this function is mainly for normal users
-        public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, string? tag, int pageNumber = 1, int pageSize = 20)
+        public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, int? prefectureId, int? dietId, int pageNumber = 1, int pageSize = 20)
         {
-            var filter = new ProductFilter { SearchQuery = searchQuery, CategoryId = categoryId, Tag = tag };
+            var filter = new ProductFilter { SearchQuery = searchQuery, CategoryId = categoryId, PrefectureId = prefectureId, DietId = dietId };
             int totalRecords = await _productRepo.GetFilteredProductCountAsync(filter);
             int lastPage = Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize));
 
@@ -71,7 +73,7 @@ namespace E_CommerceWebApp.Controllers
         public async Task<IActionResult> Create()
         {
             var form = new ProductFormViewModel();
-            await FillCategoriesAsync(form);
+            await FillOptionsAsync(form);
             return View("Form", form);
         }
 
@@ -81,14 +83,15 @@ namespace E_CommerceWebApp.Controllers
         public async Task<IActionResult> Create(ProductFormViewModel form)
         {
             ValidatePhoto(form);
+            await ValidatePrefectureAsync(form);
             if (!ModelState.IsValid)
             {
-                await FillCategoriesAsync(form);
+                await FillOptionsAsync(form);
                 return View("Form", form);
             }
 
             var product = new Product();
-            form.ApplyTo(product);
+            form.ApplyTo(product, await _lookupRepo.GetDietsAsync(), await _lookupRepo.GetAllergensAsync());
             if (form.Photo != null)
                 product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
 
@@ -104,19 +107,17 @@ namespace E_CommerceWebApp.Controllers
             if (product == null)
                 return NotFound();
 
-            var details = ProductDetails.Parse(product.Details);
             var viewModel = new ProductDetailsViewModel
             {
                 Product = product,
-                Details = details,
                 SameCategory = (await _productRepo.GetFilteredProductsAsync(
                         new ProductFilter { CategoryId = product.CategoryId }, 1, relatedCount + 1))
                     .Where(p => p.ProductID != product.ProductID).Take(relatedCount),
             };
-            if (ProductDetails.KanjiFor(details.Origin) != null)
+            if (product.PrefectureId != null)
             {
                 viewModel.SameOrigin = (await _productRepo.GetFilteredProductsAsync(
-                        new ProductFilter { Tag = details.Origin }, 1, relatedCount + 1))
+                        new ProductFilter { PrefectureId = product.PrefectureId }, 1, relatedCount + 1))
                     .Where(p => p.ProductID != product.ProductID).Take(relatedCount);
             }
             return View(viewModel);
@@ -131,7 +132,7 @@ namespace E_CommerceWebApp.Controllers
                 return NotFound();
             }
             var form = ProductFormViewModel.From(product);
-            await FillCategoriesAsync(form);
+            await FillOptionsAsync(form);
             return View("Form", form);
         }
         // POST: Products/Update/5
@@ -144,15 +145,16 @@ namespace E_CommerceWebApp.Controllers
                 return NotFound();
 
             ValidatePhoto(form);
+            await ValidatePrefectureAsync(form);
             if (!ModelState.IsValid)
             {
                 form.ProductID = productID;
                 form.HasPhoto = product.ProductImageID != null;
-                await FillCategoriesAsync(form);
+                await FillOptionsAsync(form);
                 return View("Form", form);
             }
 
-            form.ApplyTo(product);
+            form.ApplyTo(product, await _lookupRepo.GetDietsAsync(), await _lookupRepo.GetAllergensAsync());
             if (form.Photo != null)
                 product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
 
@@ -184,11 +186,26 @@ namespace E_CommerceWebApp.Controllers
             }
         }
 
-        private async Task FillCategoriesAsync(ProductFormViewModel form)
+        private async Task ValidatePrefectureAsync(ProductFormViewModel form)
+        {
+            if (form.PrefectureId != null && await _lookupRepo.GetPrefectureAsync(form.PrefectureId.Value) == null)
+                ModelState.AddModelError(nameof(form.PrefectureId), _localizer["Choose a prefecture from the list."]);
+        }
+
+        private async Task FillOptionsAsync(ProductFormViewModel form)
         {
             var categories = await _categoryRepo.GetAllCategoriesAsync();
             form.Categories = categories
                 .Select(c => new SelectListItem(_localizer[c.CategoryName], c.CategoryID.ToString()))
+                .ToList();
+            form.Prefectures = (await _lookupRepo.GetPrefecturesAsync())
+                .Select(p => new SelectListItem($"{_localizer[p.Name]} · {p.Kanji}", p.PrefectureID.ToString()))
+                .ToList();
+            form.Diets = (await _lookupRepo.GetDietsAsync())
+                .Select(d => new SelectListItem(_localizer[d.Name], d.DietID.ToString(), form.DietIds.Contains(d.DietID)))
+                .ToList();
+            form.Allergens = (await _lookupRepo.GetAllergensAsync())
+                .Select(a => new SelectListItem(_localizer[a.Name], a.AllergenID.ToString(), form.AllergenIds.Contains(a.AllergenID)))
                 .ToList();
         }
     }

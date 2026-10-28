@@ -3,7 +3,9 @@
 @{
     ViewData["Title"] = L["Japanese snacks"].Value;
     var featured = Model.Featured;
-    var featuredDetails = ProductDetails.Parse(featured?.Details);
+    var featuredDiets = featured?.Diets.OrderBy(d => d.DietID).Select(d => d.Name).ToList() ?? new();
+    // the prefecture box cycles through the compartment hues
+    string[] prefectureHues = { "beni", "matcha", "shiso", "sora", "sakura", "kinako", "ume" };
     var headlinePhrase = $"<strong>{HtmlEncoder.Default.Encode(L["where they’re from"])}</strong>";
 }
 
@@ -29,8 +31,8 @@
                 <div class="feature__body">
                     <a class="feature__name" id="feature-name" lang="en" dir="auto" asp-controller="Products" asp-action="Details" asp-route-productID="@featured.ProductID">@featured.ProductName</a>
                     <p class="feature__facts">
-                        <span lang="ja" dir="ltr">@ProductDetails.KanjiFor(featuredDetails.Origin)</span>
-                        @L[featuredDetails.Origin ?? ""]@foreach (var diet in featuredDetails.Diets.Where(d => d != "Vegetarian" || !featuredDetails.Diets.Contains("Vegan"))) {<text> · @L[diet]</text>}
+                        <span lang="ja" dir="ltr">@featured.Prefecture?.Kanji</span>
+                        @L[featured.Prefecture?.Name ?? ""]@foreach (var diet in featuredDiets.Where(d => d != "Vegetarian" || !featuredDiets.Contains("Vegan"))) {<text> · @L[diet]</text>}
                     </p>
                     <div class="feature__row">
                         <p class="price" dir="ltr">$@featured.Price.ToString("0.00")</p>
@@ -43,7 +45,7 @@
         @foreach (var aisle in Model.Aisles)
         {
             var cover = aisle.Products.FirstOrDefault(p => p.ProductImageID != null && p.ProductID != featured?.ProductID);
-            <a class="cell @Hues.ForCategory(aisle.Category)" href="#aisle-@aisle.Category.CategoryID">
+            <a class="cell hue-@aisle.Category.Color" href="#aisle-@aisle.Category.CategoryID">
                 <span class="cell__title">@L[aisle.Category.CategoryName]</span>
                 @if (cover != null)
                 {
@@ -54,9 +56,9 @@
 
         @foreach (var diet in Model.Diets.Where(d => d.Name != "Vegetarian"))
         {
-            <a class="cell @(diet.Name == "Vegan" ? "hue-sora" : "hue-matcha")" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="@diet.Name">
+            <a class="cell @(diet.Name == "Vegan" ? "hue-sora" : "hue-matcha")" asp-controller="Products" asp-action="DisplayProducts" asp-route-dietId="@diet.DietID">
                 <span class="cell__title">@L[diet.Name]</span>
-                @if (Model.Covers.TryGetValue(diet.Name, out var dietCover))
+                @if (Model.DietCovers.TryGetValue(diet.DietID, out var dietCover))
                 {
                     <img class="cell__photo" src="@Url.Action("Image", "Products", new { id = dietCover })" alt="" loading="lazy" width="300" height="300" />
                 }
@@ -65,7 +67,7 @@
 
         <a class="cell hue-ume" href="#prefectures">
             <span class="cell__title">@L["By prefecture"]</span>
-            @if (Model.Covers.TryGetValue("prefecture", out var prefCover))
+            @if (Model.PrefectureCover is int prefCover)
             {
                 <img class="cell__photo" src="@Url.Action("Image", "Products", new { id = prefCover })" alt="" loading="lazy" width="300" height="300" />
             }
@@ -75,7 +77,7 @@
 
 @foreach (var aisle in Model.Aisles)
 {
-    var hue = Hues.ForCategory(aisle.Category);
+    var hue = "hue-" + aisle.Category.Color;
     <section class="aisle @hue" id="aisle-@aisle.Category.CategoryID" aria-labelledby="aisle-title-@aisle.Category.CategoryID">
         <div class="wrap">
             <header class="aisle__head">
@@ -109,8 +111,8 @@
                     {
                         var prefecture = Model.Prefectures[i];
                         <li>
-                            <a class="cell @Hues.ForIndex(i)" asp-controller="Products" asp-action="DisplayProducts" asp-route-tag="@prefecture.Name">
-                                <span class="pref__kanji" lang="ja" dir="ltr" aria-hidden="true">@ProductDetails.KanjiFor(prefecture.Name)</span>
+                            <a class="cell hue-@prefectureHues[i % prefectureHues.Length]" asp-controller="Products" asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">
+                                <span class="pref__kanji" lang="ja" dir="ltr" aria-hidden="true">@prefecture.Kanji</span>
                                 <span class="cell__title">@L[prefecture.Name]</span>
                             </a>
                         </li>

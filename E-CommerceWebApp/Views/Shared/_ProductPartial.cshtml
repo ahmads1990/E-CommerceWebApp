@@ -1,9 +1,9 @@
 @* Product card: photo, name, prefecture + diet in plain text, price and add button in the aisle's hue *@
 @model Product
 @{
-    var details = ProductDetails.Parse(Model.Details);
-    var kanji = ProductDetails.KanjiFor(details.Origin);
-    var hue = ViewData["Hue"] as string ?? Hues.ForCategory(Model.Category);
+    var prefecture = Model.Prefecture;
+    var diets = Model.Diets.OrderBy(d => d.DietID).Select(d => d.Name).ToList();
+    var hue = ViewData["Hue"] as string ?? "hue-" + (Model.Category?.Color ?? "ume");
 }
 <article class="product @hue" aria-labelledby="product-@Model.ProductID">
     <a class="product__photo @(Model.ProductImageID == null ? "product__photo--empty" : "")"
@@ -18,14 +18,14 @@
         }
     </a>
     <a class="product__name" id="product-@Model.ProductID" lang="en" dir="auto" asp-area="" asp-controller="Products" asp-action="Details" asp-route-productID="@Model.ProductID">@Model.ProductName</a>
-    @if (details.Origin != null || details.Diets.Count > 0)
+    @if (prefecture != null || diets.Count > 0)
     {
         <p class="product__facts">
-            @if (details.Origin != null)
+            @if (prefecture != null)
             {
-                <span>@if (kanji != null) { <span class="product__kanji" lang="ja" dir="ltr">@kanji</span> }@L[details.Origin]</span>
+                <span><span class="product__kanji" lang="ja" dir="ltr">@prefecture.Kanji</span>@L[prefecture.Name]</span>
             }
-            @foreach (var diet in details.Diets.Where(d => d != "Vegetarian" || !details.Diets.Contains("Vegan")))
+            @foreach (var diet in diets.Where(d => d != "Vegetarian" || !diets.Contains("Vegan")))
             {
                 <span>@L[diet]</span>
             }

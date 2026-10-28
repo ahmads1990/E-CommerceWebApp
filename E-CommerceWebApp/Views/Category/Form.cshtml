@@ -21,6 +21,21 @@
             <input class="input" asp-for="CategoryName" dir="auto" required />
             <span class="field__error" asp-validation-for="CategoryName"></span>
         </div>
+        <fieldset class="field">
+            <legend class="field__label">@L["Colour"]</legend>
+            <div class="swatches">
+                @foreach (var color in Category.Colors)
+                {
+                    var colorName = L[char.ToUpperInvariant(color[0]) + color[1..]];
+                    <label class="swatch hue-@color" title="@colorName">
+                        <input type="radio" name="@nameof(Model.Color)" value="@color" checked="@(Model.Color == color)" />
+                        <span class="swatch__dot"></span>
+                        <span class="visually-hidden">@colorName</span>
+                    </label>
+                }
+            </div>
+            <span class="field__error" asp-validation-for="Color"></span>
+        </fieldset>
         <div class="actions">
             <button class="btn-oy" type="submit">@(isNew ? L["Add aisle"] : L["Save changes"])</button>
             <a class="btn-oy btn-oy--ghost" asp-action="Index">@L["Cancel"]</a>

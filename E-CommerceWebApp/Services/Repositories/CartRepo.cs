@@ -39,6 +39,9 @@ namespace E_CommerceWebApp.Services.Repositories
                                 .Include(c => c.CartItems)
                                     .ThenInclude(ci => ci.Product)
                                         .ThenInclude(p => p.Category)
+                                .Include(c => c.CartItems)
+                                    .ThenInclude(ci => ci.Product)
+                                        .ThenInclude(p => p.Prefecture)
                                 .Single();
 
             return completeUserCart;

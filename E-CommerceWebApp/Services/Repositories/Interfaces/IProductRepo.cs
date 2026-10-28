@@ -9,7 +9,6 @@
         Task<int> GetFilteredProductCountAsync(ProductFilter filter);
         Task<IEnumerable<Product>> GetProductsByCategoryAsync(int categoryId, int take);
         Task<Dictionary<int, int>> GetProductCountPerCategoryAsync();
-        Task<IEnumerable<string>> GetAllDetailsAsync();
         Task<byte[]?> GetProductImageDataAsync(int productID);
         Task<Product> GetProductByIDAsync(int productID);
         Task AddNewProductAsync(Product product);

@@ -1,26 +1,30 @@
 ﻿@model E_CommerceWebApp.ViewModel.PagedViewModel<IEnumerable<E_CommerceWebApp.Models.Product>>
 @inject ICategoryRepo CategoryRepo
+@inject ILookupRepo LookupRepo
 @{
     var filter = Model.Filter;
     var categories = await CategoryRepo.GetAllCategoriesAsync();
+    var diets = await LookupRepo.GetDietsAsync();
     var category = categories.FirstOrDefault(c => c.CategoryID == filter.CategoryId);
-    var kanji = ProductDetails.KanjiFor(filter.Tag);
+    var prefecture = filter.PrefectureId != null ? await LookupRepo.GetPrefectureAsync(filter.PrefectureId.Value) : null;
+    var diet = diets.FirstOrDefault(d => d.DietID == filter.DietId);
 
     string heading = (category != null ? L[category.CategoryName].Value : null)
-                     ?? (filter.Tag != null ? (kanji != null ? L["Snacks from {0}", L[filter.Tag]].Value : L["{0} snacks", L[filter.Tag]].Value) : null)
+                     ?? (prefecture != null ? L["Snacks from {0}", L[prefecture.Name]].Value : null)
+                     ?? (diet != null ? L["{0} snacks", L[diet.Name]].Value : null)
                      ?? (filter.SearchQuery != null ? L["Results for “{0}”", filter.SearchQuery].Value : L["All snacks"].Value);
     ViewData["Title"] = heading;
 
     // keep the active filters on every paging link
-    object Route(int page) => new { searchQuery = filter.SearchQuery, categoryId = filter.CategoryId, tag = filter.Tag, pageNumber = page, pageSize = Model.PageSize };
+    object Route(int page) => new { searchQuery = filter.SearchQuery, categoryId = filter.CategoryId, prefectureId = filter.PrefectureId, dietId = filter.DietId, pageNumber = page, pageSize = Model.PageSize };
 }
 
 <div class="wrap">
     <header class="catalog-head">
         <h1 class="catalog-head__title">
-            @if (kanji != null)
+            @if (prefecture != null)
             {
-                <span lang="ja" dir="ltr">@kanji</span>
+                <span lang="ja" dir="ltr">@prefecture.Kanji</span>
             }
             @heading
         </h1>
@@ -30,7 +34,8 @@
             <label class="visually-hidden" for="catalog-q">@L["Search snacks"]</label>
             <input id="catalog-q" type="search" name="searchQuery" value="@filter.SearchQuery" placeholder="@L["Matcha, senbei, yuzu…"]" autocomplete="off" />
             @if (filter.CategoryId != null) { <input type="hidden" name="categoryId" value="@filter.CategoryId" /> }
-            @if (filter.Tag != null) { <input type="hidden" name="tag" value="@filter.Tag" /> }
+            @if (filter.PrefectureId != null) { <input type="hidden" name="prefectureId" value="@filter.PrefectureId" /> }
+            @if (filter.DietId != null) { <input type="hidden" name="dietId" value="@filter.DietId" /> }
             <button type="submit">@L["Search"]</button>
         </form>
 
@@ -41,9 +46,9 @@
                 <a asp-action="DisplayProducts" asp-route-categoryId="@c.CategoryID" aria-current="@(c.CategoryID == filter.CategoryId ? "true" : null)">@L[c.CategoryName]</a>
             }
             <span class="filters__sep" aria-hidden="true"></span>
-            @foreach (var diet in ProductDetails.DietLabels)
+            @foreach (var d in diets)
             {
-                <a asp-action="DisplayProducts" asp-route-tag="@diet" aria-current="@(string.Equals(filter.Tag, diet, StringComparison.OrdinalIgnoreCase) ? "true" : null)">@L[diet]</a>
+                <a asp-action="DisplayProducts" asp-route-dietId="@d.DietID" aria-current="@(d.DietID == filter.DietId ? "true" : null)">@L[d.Name]</a>
             }
         </nav>
     </header>
