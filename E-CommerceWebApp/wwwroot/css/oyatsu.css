@@ -824,6 +824,25 @@ a.link-btn:hover { color: var(--accent); }
 .site-foot a:hover { color: var(--accent); }
 .site-foot__demo { padding-block: var(--s4) var(--s6); font-size: var(--step--1); color: var(--ink-3); }
 
+/* ---------- Order Badges ---------- */
+.order-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: var(--step--1);
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--r-control);
+    background: var(--surface-2);
+    color: var(--ink);
+    white-space: nowrap;
+}
+.order-badge--waiting { background: color-mix(in srgb, var(--kinako) 20%, var(--surface)); color: var(--ink); }
+.order-badge--confirming { background: color-mix(in srgb, var(--sora) 20%, var(--surface)); color: var(--ink); }
+.order-badge--shipping { background: color-mix(in srgb, var(--shiso) 20%, var(--surface)); color: var(--ink); }
+.order-badge--delivered { background: color-mix(in srgb, var(--matcha) 25%, var(--surface)); color: var(--ink); }
+.order-badge--cancelled { background: color-mix(in srgb, var(--danger) 15%, var(--surface)); color: var(--danger); }
+
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

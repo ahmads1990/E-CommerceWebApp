@@ -72,8 +72,10 @@
                     <div><dt>@L["Subtotal"]</dt><dd dir="ltr">$@subtotal.ToString("0.00")</dd></div>
                     <div><dt>@L["Shipping"]</dt><dd>@L["Calculated at checkout"]</dd></div>
                 </dl>
-                <button class="btn-oy summary__checkout" type="button" disabled aria-describedby="checkout-note">@L["Checkout"]</button>
-                <p class="summary__note" id="checkout-note">@L["Checkout is coming soon in this demo."]</p>
+                <a class="btn-oy summary__checkout" asp-controller="Orders" asp-action="Checkout">
+                    <i class="bi bi-bag-check" aria-hidden="true"></i>
+                    @L["Proceed to checkout"]
+                </a>
                 <a class="summary__back" asp-controller="Products" asp-action="DisplayProducts">@L["Keep shopping"]</a>
             </aside>
         </div>

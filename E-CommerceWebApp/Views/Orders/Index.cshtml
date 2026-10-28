@@ -1,0 +1,69 @@
+@model IEnumerable<E_CommerceWebApp.Models.Order>
+@{
+    ViewData["Title"] = L["My orders"].Value;
+    var orderList = Model.ToList();
+}
+
+<div class="wrap">
+    <header class="page-head">
+        <h1 class="page-head__title">@L["My orders"]</h1>
+        <p class="page-head__lede">@L["Review your past purchases and track order status."]</p>
+    </header>
+
+    <partial name="_AdminNoticePartial" />
+
+    @if (!orderList.Any())
+    {
+        <div class="empty">
+            <h2 class="empty__title">@L["You have no orders yet"]</h2>
+            <p>@L["Explore our Japanese snack aisles and place your first order."]</p>
+            <a class="btn-oy" asp-controller="Products" asp-action="DisplayProducts">@L["Browse snacks"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-oy">
+                <thead>
+                    <tr>
+                        <th>@L["Order #"]</th>
+                        <th>@L["Date"]</th>
+                        <th>@L["Status"]</th>
+                        <th class="num">@L["Items"]</th>
+                        <th class="num">@L["Total"]</th>
+                        <th class="table-oy__actions">@L["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in orderList)
+                    {
+                        var items = order.OrderItems?.ToList() ?? new List<OrderItem>();
+                        int totalItems = items.Sum(i => i.Amount);
+                        decimal total = items.Sum(i => i.SinglePrice * i.Amount);
+                        <tr>
+                            <td class="table-oy__main" style="min-inline-size: 8rem;">
+                                <a asp-action="Details" asp-route-id="@order.OrderId" dir="ltr">#@order.OrderId</a>
+                            </td>
+                            <td dir="ltr" style="color: var(--ink-2); white-space: nowrap;">
+                                @order.TimeCreated.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td>
+                                <span class="order-badge order-badge--@order.OrderStatus.ToString().ToLowerInvariant()">
+                                    <span class="dot" style="--hue: var(--accent);"></span>
+                                    @L[order.OrderStatus.ToString()]
+                                </span>
+                            </td>
+                            <td class="num">@totalItems</td>
+                            <td class="num" dir="ltr" style="font-weight: 700;">$@total.ToString("0.00")</td>
+                            <td class="table-oy__actions">
+                                <a class="btn-oy" asp-action="Details" asp-route-id="@order.OrderId" style="min-height: 2rem; padding: var(--s1) var(--s3); font-size: var(--step--1);">
+                                    @L["View details"]
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

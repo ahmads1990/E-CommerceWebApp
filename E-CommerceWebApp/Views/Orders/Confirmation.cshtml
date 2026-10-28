@@ -1,0 +1,74 @@
+@model E_CommerceWebApp.Models.Order
+@{
+    ViewData["Title"] = L["Order Confirmed"].Value;
+    var items = Model.OrderItems?.ToList() ?? new List<OrderItem>();
+    decimal total = items.Sum(i => i.SinglePrice * i.Amount);
+}
+
+<div class="wrap">
+    <div class="empty" style="max-width: 44rem; margin-inline: auto; margin-block: var(--s7); border: 1px solid var(--line);">
+        <div style="display: flex; align-items: center; gap: var(--s3); color: var(--ok); font-size: 2rem;">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <h1 class="empty__title" style="margin: 0; color: var(--ink);">@L["Thank you for your order!"]</h1>
+        </div>
+
+        <p class="empty__lede" style="font-size: var(--step-0); color: var(--ink-2);">
+            @L["Your order has been placed successfully. A confirmation email has been dispatched."]
+        </p>
+
+        <div style="inline-size: 100%; background: var(--surface-2); border-radius: var(--r-cell); padding: var(--s4); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--s3);">
+            <div>
+                <p style="font-size: var(--step--1); color: var(--ink-3);">@L["Order reference"]</p>
+                <p style="font-weight: 700; font-size: var(--step-1);" dir="ltr">#@Model.OrderId</p>
+            </div>
+            <div>
+                <p style="font-size: var(--step--1); color: var(--ink-3);">@L["Date"]</p>
+                <p style="font-weight: 500;" dir="ltr">@Model.TimeCreated.ToString("yyyy-MM-dd HH:mm")</p>
+            </div>
+            <div>
+                <p style="font-size: var(--step--1); color: var(--ink-3);">@L["Status"]</p>
+                <span class="order-badge order-badge--@Model.OrderStatus.ToString().ToLowerInvariant()">
+                    <span class="dot" style="--hue: var(--accent);"></span>
+                    @L[Model.OrderStatus.ToString()]
+                </span>
+            </div>
+        </div>
+
+        <h2 style="font-size: var(--step-1); margin-block-start: var(--s4);">@L["Items ordered"]</h2>
+        <ul style="inline-size: 100%; list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--line);">
+            @foreach (var item in items)
+            {
+                var product = item.Product;
+                var lineTotal = item.SinglePrice * item.Amount;
+                <li style="display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding-block: var(--s3); border-block-end: 1px solid var(--line);">
+                    <div style="display: flex; align-items: center; gap: var(--s3);">
+                        @if (product?.ProductImageID != null)
+                        {
+                            <img src="@Url.Action("Image", "Products", new { id = product.ProductID })" alt="" width="56" height="56" style="border-radius: 8px; object-fit: cover;" />
+                        }
+                        <div>
+                            <p style="font-weight: 700;">@(product?.ProductName ?? $"Product #{item.ProductID}")</p>
+                            <p style="font-size: var(--step--1); color: var(--ink-2);" dir="ltr">@item.Amount × $@item.SinglePrice.ToString("0.00")</p>
+                        </div>
+                    </div>
+                    <p style="font-weight: 700;" dir="ltr">$@lineTotal.ToString("0.00")</p>
+                </li>
+            }
+        </ul>
+
+        <div style="inline-size: 100%; display: flex; justify-content: space-between; align-items: center; padding-block: var(--s2); font-weight: 700; font-size: var(--step-1);">
+            <span>@L["Total paid"]</span>
+            <span dir="ltr">$@total.ToString("0.00")</span>
+        </div>
+
+        <div class="actions" style="margin-block-start: var(--s5); inline-size: 100%;">
+            <a class="btn-oy" asp-action="Index">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                @L["View my orders"]
+            </a>
+            <a class="btn-oy" asp-controller="Products" asp-action="DisplayProducts" style="background: transparent; color: var(--ink); border: 1px solid var(--line);">
+                @L["Continue shopping"]
+            </a>
+        </div>
+    </div>
+</div>

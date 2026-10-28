@@ -112,6 +112,7 @@
                     @if (signedIn)
                     {
                         <li><a asp-area="Identity" asp-page="/Account/Manage/Index">@L["Your account"]</a></li>
+                        <li><a asp-area="" asp-controller="Orders" asp-action="Index">@L["My orders"]</a></li>
                     }
                     else
                     {

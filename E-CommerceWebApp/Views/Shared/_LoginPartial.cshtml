@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using E_CommerceWebApp.Models
 
 @inject SignInManager<ApplicationUser> SignInManager
@@ -16,11 +16,13 @@
         </summary>
         <div class="account-menu__panel">
             <a asp-area="Identity" asp-page="/Account/Manage/Index">@L["My account"]</a>
+            <a asp-area="" asp-controller="Orders" asp-action="Index">@L["My orders"]</a>
             <a asp-area="" asp-controller="Cart" asp-action="Index">@L["My cart"]</a>
             @if (isAdmin)
             {
                 <hr />
                 <p class="account-menu__title">@L["Store admin"]</p>
+                <a asp-area="" asp-controller="Orders" asp-action="Admin">@L["Manage orders"]</a>
                 <a asp-area="" asp-controller="Products" asp-action="Index">@L["Manage products"]</a>
                 <a asp-area="" asp-controller="Category" asp-action="Index">@L["Manage categories"]</a>
             }

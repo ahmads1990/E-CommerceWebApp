@@ -1,0 +1,119 @@
+@model IEnumerable<E_CommerceWebApp.Models.Order>
+@{
+    ViewData["Title"] = L["Manage orders"].Value;
+    var currentStatus = ViewData["CurrentStatus"] as OrderStatus?;
+    var ordersList = Model.ToList();
+    var allStatuses = Enum.GetValues<OrderStatus>();
+}
+
+<div class="wrap">
+    <header class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">@L["Manage orders"]</h1>
+            <p class="page-head__lede">@L["Review store purchases, update shipping progress, and track order fulfillment."]</p>
+        </div>
+    </header>
+
+    <nav class="admin__tabs" aria-label="@L["Store admin"]">
+        <a asp-controller="Products" asp-action="Index">@L["Products"]</a>
+        <a asp-controller="Category" asp-action="Index">@L["Aisles"]</a>
+        <a asp-controller="Orders" asp-action="Admin" aria-current="page">@L["Orders"]</a>
+    </nav>
+
+    <partial name="_AdminNoticePartial" />
+
+    <div class="filters" style="margin-block-end: var(--s5);">
+        <a asp-action="Admin" asp-route-status="" aria-current="@(currentStatus == null ? "true" : "false")">@L["All"]</a>
+        <span class="filters__sep" aria-hidden="true"></span>
+        @foreach (var status in allStatuses)
+        {
+            <a asp-action="Admin" asp-route-status="@status" aria-current="@(currentStatus == status ? "true" : "false")">
+                @L[status.ToString()]
+            </a>
+        }
+    </div>
+
+    @if (!ordersList.Any())
+    {
+        <div class="empty">
+            <h2 class="empty__title">@L["No orders found"]</h2>
+            <p>@L["There are no orders matching this filter."]</p>
+            @if (currentStatus != null)
+            {
+                <a class="btn-oy" asp-action="Admin">@L["View all orders"]</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-oy">
+                <thead>
+                    <tr>
+                        <th>@L["Order #"]</th>
+                        <th>@L["Customer"]</th>
+                        <th>@L["Date"]</th>
+                        <th>@L["Status"]</th>
+                        <th class="num">@L["Items"]</th>
+                        <th class="num">@L["Total"]</th>
+                        <th>@L["Change status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in ordersList)
+                    {
+                        var items = order.OrderItems?.ToList() ?? new List<OrderItem>();
+                        int totalItems = items.Sum(i => i.Amount);
+                        decimal total = items.Sum(i => i.SinglePrice * i.Amount);
+                        string customerDisplay = order.User != null
+                            ? $"{order.User.FirstName} {order.User.LastName}".Trim()
+                            : order.UserId;
+                        if (string.IsNullOrWhiteSpace(customerDisplay) && order.User != null)
+                            customerDisplay = order.User.Email ?? order.UserId;
+
+                        <tr>
+                            <td class="table-oy__main" style="min-inline-size: 7rem;">
+                                <a asp-action="Details" asp-route-id="@order.OrderId" dir="ltr">#@order.OrderId</a>
+                            </td>
+                            <td>
+                                <div>
+                                    <p style="font-weight: 500;">@customerDisplay</p>
+                                    @if (order.User != null && !string.IsNullOrEmpty(order.User.Email))
+                                    {
+                                        <p style="font-size: var(--step--1); color: var(--ink-3);" dir="ltr">@order.User.Email</p>
+                                    }
+                                </div>
+                            </td>
+                            <td dir="ltr" style="color: var(--ink-2); white-space: nowrap;">
+                                @order.TimeCreated.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td>
+                                <span class="order-badge order-badge--@order.OrderStatus.ToString().ToLowerInvariant()">
+                                    <span class="dot" style="--hue: var(--accent);"></span>
+                                    @L[order.OrderStatus.ToString()]
+                                </span>
+                            </td>
+                            <td class="num">@totalItems</td>
+                            <td class="num" dir="ltr" style="font-weight: 700;">$@total.ToString("0.00")</td>
+                            <td style="white-space: nowrap;">
+                                <form method="post" asp-action="UpdateStatus" style="display: inline-flex; gap: var(--s2); align-items: center;">
+                                    <input type="hidden" name="orderId" value="@order.OrderId" />
+                                    <input type="hidden" name="currentFilter" value="@currentStatus" />
+                                    <select name="status" class="select" style="min-height: 2.25rem; padding: var(--s1) var(--s3); font-size: var(--step--1);">
+                                        @foreach (var s in allStatuses)
+                                        {
+                                            <option value="@s" selected="@(order.OrderStatus == s)">@L[s.ToString()]</option>
+                                        }
+                                    </select>
+                                    <button class="btn-oy" type="submit" style="min-height: 2.25rem; padding: var(--s1) var(--s3); font-size: var(--step--1);">
+                                        @L["Save"]
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
