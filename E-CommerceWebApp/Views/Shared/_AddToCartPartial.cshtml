@@ -2,12 +2,23 @@
 @model Product
 @{
     bool large = ViewData["Large"] as bool? == true;
+    bool soldOut = Model.UnitsInStock <= 0;
 }
-<button class="add @(large ? "add--large" : "")" type="button"
-        data-add-to-cart="@Url.Action("UpdateCartItem", "Cart", new { area = "", id = Model.ProductID })"
-        aria-label="@L["Add {0} to cart", Model.ProductName]">
-    <span class="add__idle"><i class="bi bi-plus-lg" aria-hidden="true"></i> @(large ? L["Add to cart"] : L["Add"])</span>
-    <span class="add__done"><i class="bi bi-check-lg" aria-hidden="true"></i> @L["Added"]</span>
-    <span class="add__fail">@L["Try again"]</span>
-    <span class="spin" aria-hidden="true"></span>
-</button>
+@if (soldOut)
+{
+    <button class="add @(large ? "add--large" : "") add--soldout" type="button" disabled
+            aria-label="@L["{0} is out of stock", Model.ProductName]">
+        <span>@L["Out of stock"]</span>
+    </button>
+}
+else
+{
+    <button class="add @(large ? "add--large" : "")" type="button"
+            data-add-to-cart="@Url.Action("UpdateCartItem", "Cart", new { area = "", id = Model.ProductID })"
+            aria-label="@L["Add {0} to cart", Model.ProductName]">
+        <span class="add__idle"><i class="bi bi-plus-lg" aria-hidden="true"></i> @(large ? L["Add to cart"] : L["Add"])</span>
+        <span class="add__done"><i class="bi bi-check-lg" aria-hidden="true"></i> @L["Added"]</span>
+        <span class="add__fail">@L["Try again"]</span>
+        <span class="spin" aria-hidden="true"></span>
+    </button>
+}

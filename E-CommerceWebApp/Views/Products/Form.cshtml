@@ -56,6 +56,11 @@
                     <span class="field__error" asp-validation-for="Size"></span>
                 </div>
             </div>
+            <div class="field" style="max-inline-size: 16rem;">
+                <label class="field__label" asp-for="UnitsInStock">@L["Stock quantity"]</label>
+                <input class="input" asp-for="UnitsInStock" type="number" min="0" max="100000" step="1" inputmode="numeric" dir="ltr" />
+                <span class="field__error" asp-validation-for="UnitsInStock"></span>
+            </div>
             <fieldset class="field">
                 <legend class="field__label">@L["Diet"]</legend>
                 <div class="check-grid">
@@ -97,6 +102,29 @@
                 <input class="input" asp-for="Photo" type="file" accept="image/png,image/jpeg" />
                 <p class="field__hint">@L["PNG or JPG, up to 2 MB."] @(Model.HasPhoto ? L["Leave empty to keep the current photo."] : "")</p>
                 <span class="field__error" asp-validation-for="Photo"></span>
+            </div>
+
+            <div class="field" style="margin-block-start: var(--s5);">
+                <label class="field__label" asp-for="GalleryPhotos">@L["Gallery photos"]</label>
+                <input class="input" asp-for="GalleryPhotos" type="file" accept="image/png,image/jpeg" multiple />
+                <p class="field__hint">@L["Optional extra photos shown in the product gallery."]</p>
+                <span class="field__error" asp-validation-for="GalleryPhotos"></span>
+
+                @if (Model.ExistingGalleryImageIds.Count > 0)
+                {
+                    <div class="admin-gallery">
+                        @foreach (var imgId in Model.ExistingGalleryImageIds)
+                        {
+                            <label class="admin-gallery__item">
+                                <img src="@Url.Action("GalleryImage", "Products", new { id = imgId })" alt="" width="80" height="80" loading="lazy" />
+                                <span class="check">
+                                    <input type="checkbox" name="@nameof(Model.RemoveGalleryImageIds)" value="@imgId" />
+                                    <span>@L["Remove"]</span>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                }
             </div>
         </aside>
     </form>

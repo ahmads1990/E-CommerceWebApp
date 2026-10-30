@@ -57,7 +57,17 @@ namespace E_CommerceWebApp.Services
                 return new OrderResult(false, _localizer["Your cart is empty."].Value);
             }
 
-            // Create order with snapshotted prices
+            foreach (var item in cart.CartItems)
+            {
+                if (item.Product != null && item.Product.UnitsInStock < item.Amount)
+                {
+                    return new OrderResult(
+                        false,
+                        _localizer["“{0}” does not have enough stock available ({1} left).", item.Product.ProductName, item.Product.UnitsInStock].Value);
+                }
+            }
+
+            // Create order with snapshotted prices and deduct stock
             var order = await _orderRepo.ConfirmCartToOrderAsync(cart);
 
             // Clear cart

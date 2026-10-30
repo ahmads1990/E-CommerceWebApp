@@ -51,7 +51,12 @@ namespace E_CommerceWebApp.Services
                 return false;
 
             var product = await _productRepo.GetProductByIDAsync(productId);
-            if (product == null)
+            if (product == null || product.UnitsInStock <= 0)
+                return false;
+
+            var cart = await _cartRepo.GetCompleteUserCartAsync(cartId);
+            var existingItem = cart?.CartItems?.FirstOrDefault(i => i.ProductID == productId);
+            if (existingItem != null && existingItem.Amount >= product.UnitsInStock)
                 return false;
 
             await _cartRepo.AddOrUpdateCartItemAsync(cartId, productId);
@@ -60,10 +65,16 @@ namespace E_CommerceWebApp.Services
 
         public async Task<bool> UpdateItemQuantityAsync(int cartId, int cartItemId, int amount)
         {
-            if (!await OwnsItemAsync(cartId, cartItemId))
+            var item = await _cartRepo.GetCartItemByIDAsync(cartItemId);
+            if (item == null || item.CartID != cartId)
                 return false;
 
-            int clampedAmount = Math.Clamp(amount, 1, MaxAmount);
+            var product = await _productRepo.GetProductByIDAsync(item.ProductID);
+            int maxAllowed = product != null && product.UnitsInStock > 0
+                ? Math.Min(MaxAmount, product.UnitsInStock)
+                : MaxAmount;
+
+            int clampedAmount = Math.Clamp(amount, 1, maxAllowed);
             return await _cartRepo.UpdateCartItemAmountAsync(cartItemId, clampedAmount);
         }
 

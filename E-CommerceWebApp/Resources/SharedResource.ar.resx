@@ -282,7 +282,6 @@
   <data name="“{0}” was added." xml:space="preserve"><value>تمت إضافة «{0}».</value></data>
   <data name="“{0}” was deleted." xml:space="preserve"><value>تم حذف «{0}».</value></data>
   <data name="“{0}” was saved." xml:space="preserve"><value>تم حفظ «{0}».</value></data>
-  <data name="Checkout" xml:space="preserve"><value>الدفع</value></data>
   <data name="Proceed to checkout" xml:space="preserve"><value>المتابعة إلى الدفع</value></data>
   <data name="Delivery address" xml:space="preserve"><value>عنوان التوصيل</value></data>
   <data name="Review your items and provide your delivery details." xml:space="preserve"><value>راجع عناصرك وقدم تفاصيل التوصيل.</value></data>
@@ -290,7 +289,6 @@
   <data name="City" xml:space="preserve"><value>المدينة</value></data>
   <data name="Postal code" xml:space="preserve"><value>الرمز البريدي</value></data>
   <data name="Prefecture / Region" xml:space="preserve"><value>المحافظة / المنطقة</value></data>
-  <data name="Phone number" xml:space="preserve"><value>رقم الهاتف</value></data>
   <data name="Delivery notes" xml:space="preserve"><value>ملاحظات التوصيل</value></data>
   <data name="Order summary" xml:space="preserve"><value>ملخص الطلب</value></data>
   <data name="Place order" xml:space="preserve"><value>تأكيد الطلب</value></data>
@@ -328,7 +326,6 @@
   <data name="Failed to update order status." xml:space="preserve"><value>فشل تحديث حالة الطلب.</value></data>
   <data name="Waiting" xml:space="preserve"><value>قيد الانتظار</value></data>
   <data name="Confirming" xml:space="preserve"><value>قيد التأكيد</value></data>
-  <data name="Shipping" xml:space="preserve"><value>قيد الشحن</value></data>
   <data name="Delivered" xml:space="preserve"><value>تم التوصيل</value></data>
   <data name="Cancelled" xml:space="preserve"><value>ملغى</value></data>
   <data name="Free (Demo)" xml:space="preserve"><value>مجاني (تجريبي)</value></data>
@@ -336,4 +333,41 @@
   <data name="Product could not be added to cart." xml:space="preserve"><value>تعذر إضافة المنتج إلى السلة.</value></data>
   <data name="Cart updated." xml:space="preserve"><value>تم تحديث السلة.</value></data>
   <data name="Item removed from cart." xml:space="preserve"><value>تمت إزالة العنصر من السلة.</value></data>
+  <data name="Sort by" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="Sort: Featured" xml:space="preserve"><value>الترتيب: المميز</value></data>
+  <data name="Price: Low to High" xml:space="preserve"><value>السعر: من الأقل للأعلى</value></data>
+  <data name="Price: High to Low" xml:space="preserve"><value>السعر: من الأعلى للأقل</value></data>
+  <data name="Name: A to Z" xml:space="preserve"><value>الاسم: أ إلى ي</value></data>
+  <data name="Newest Arrivals" xml:space="preserve"><value>وصل حديثاً</value></data>
+  <data name="Out of stock" xml:space="preserve"><value>نفد من المخزون</value></data>
+  <data name="{0} is out of stock" xml:space="preserve"><value>{0} غير متوفر في المخزون</value></data>
+  <data name="In stock" xml:space="preserve"><value>متوفر في المخزون</value></data>
+  <data name="Only {0} left in stock" xml:space="preserve"><value>بقي {0} فقط في المخزون</value></data>
+  <data name="Stock" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Stock quantity" xml:space="preserve"><value>كمية المخزون</value></data>
+  <data name="Gallery photos" xml:space="preserve"><value>صور المعرض</value></data>
+  <data name="Optional extra photos shown in the product gallery." xml:space="preserve"><value>صور إضافية اختيارية تُعرض في معرض المنتج.</value></data>
+  <data name="Product photos" xml:space="preserve"><value>صور المنتج</value></data>
+  <data name="Photo {0}" xml:space="preserve"><value>صورة {0}</value></data>
+  <data name="“{0}” does not have enough stock available ({1} left)." xml:space="preserve"><value>لا توجد كمية كافية من «{0}» في المخزون (متبقي {1}).</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="Store overview" xml:space="preserve"><value>نظرة عامة على المتجر</value></data>
+  <data name="Sales performance, order fulfillment, top snacks, and inventory health." xml:space="preserve"><value>أداء المبيعات وتنفيذ الطلبات وأفضل الوجبات الخفيفة وحالة المخزون.</value></data>
+  <data name="Store metrics" xml:space="preserve"><value>مؤشرات المتجر</value></data>
+  <data name="Net sales" xml:space="preserve"><value>صافي المبيعات</value></data>
+  <data name="Excluding cancelled orders" xml:space="preserve"><value>باستثناء الطلبات الملغاة</value></data>
+  <data name="Total orders" xml:space="preserve"><value>إجمالي الطلبات</value></data>
+  <data name="Inventory health" xml:space="preserve"><value>حالة المخزون</value></data>
+  <data name="{0} low stock · {1} out of stock" xml:space="preserve"><value>{0} مخزون منخفض · {1} نفد من المخزون</value></data>
+  <data name="Top-selling snacks" xml:space="preserve"><value>الوجبات الخفيفة الأكثر مبيعاً</value></data>
+  <data name="All products" xml:space="preserve"><value>جميع المنتجات</value></data>
+  <data name="No sales recorded yet." xml:space="preserve"><value>لم تُسجل أي مبيعات بعد.</value></data>
+  <data name="Sold" xml:space="preserve"><value>المباع</value></data>
+  <data name="Revenue" xml:space="preserve"><value>الإيرادات</value></data>
+  <data name="Restock alerts" xml:space="preserve"><value>تنبيهات إعادة التخزين</value></data>
+  <data name="Manage stock" xml:space="preserve"><value>إدارة المخزون</value></data>
+  <data name="All products are well stocked." xml:space="preserve"><value>جميع المنتجات متوفرة بكميات كافية.</value></data>
+  <data name="Recent orders" xml:space="preserve"><value>أحدث الطلبات</value></data>
+  <data name="No orders placed yet." xml:space="preserve"><value>لم يتم تقديم أي طلبات بعد.</value></data>
+  <data name="Demo shopper account" xml:space="preserve"><value>حساب المتسوق التجريبي</value></data>
 </root>

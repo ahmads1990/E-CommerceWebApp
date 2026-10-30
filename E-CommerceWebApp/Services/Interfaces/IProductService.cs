@@ -14,6 +14,7 @@ namespace E_CommerceWebApp.Services.Interfaces
         Task<Product?> UpdateProductAsync(int productId, ProductFormViewModel form);
         Task<bool> DeleteProductAsync(int productId);
         Task<byte[]?> GetProductImageAsync(int productId);
+        Task<byte[]?> GetGalleryImageAsync(int imageId);
         Task FillFormOptionsAsync(ProductFormViewModel form);
     }
 }

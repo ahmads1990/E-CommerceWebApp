@@ -9,7 +9,7 @@ namespace E_CommerceWebApp.Services
         {
         }
         public DbSet<Product> Products { get; set; }
-        //public DbSet<ProductImage> ProductImages { get; set; }
+        public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Cart> Carts { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
@@ -21,10 +21,6 @@ namespace E_CommerceWebApp.Services
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            // Configure the ImageData property to be stored as binary data
-            //modelBuilder.Entity<ProductImage>()
-            //    .Property(e => e.ImageData)
-            //    .HasColumnType("varbinary(max)");
 
             modelBuilder.Entity<Order>()
                 .Property(e => e.OrderStatus)
@@ -33,6 +29,17 @@ namespace E_CommerceWebApp.Services
             modelBuilder.Entity<Product>()
                 .Property(p => p.Price)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.ProductImage)
+                .WithMany()
+                .HasForeignKey(p => p.ProductImageID);
+
+            modelBuilder.Entity<ProductImage>()
+                .HasOne(pi => pi.Product)
+                .WithMany(p => p.Images)
+                .HasForeignKey(pi => pi.ProductID)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<CartItem>()
                 .Property(c => c.SinglePrice)

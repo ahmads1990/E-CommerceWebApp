@@ -41,14 +41,15 @@ namespace E_CommerceWebApp.Controllers
         [HttpGet]
         [AllowAnonymous]
         // GET: Products/DisplayProducts
-        public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, int? prefectureId, int? dietId, int pageNumber = 1, int pageSize = 20)
+        public async Task<IActionResult> DisplayProducts(string? searchQuery, int? categoryId, int? prefectureId, int? dietId, string? sortBy, int pageNumber = 1, int pageSize = 20)
         {
             var filter = new ProductFilter
             {
                 SearchQuery = searchQuery,
                 CategoryId = categoryId,
                 PrefectureId = prefectureId,
-                DietId = dietId
+                DietId = dietId,
+                SortBy = sortBy
             };
 
             var model = await _productService.GetCatalogPageAsync(filter, pageNumber, pageSize);
@@ -62,6 +63,19 @@ namespace E_CommerceWebApp.Controllers
         public async Task<IActionResult> Image(int id)
         {
             var imageData = await _productService.GetProductImageAsync(id);
+            if (imageData == null)
+                return NotFound();
+
+            return File(imageData, "image/jpeg");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any)]
+        // GET: Products/GalleryImage/5
+        public async Task<IActionResult> GalleryImage(int id)
+        {
+            var imageData = await _productService.GetGalleryImageAsync(id);
             if (imageData == null)
                 return NotFound();
 
@@ -155,6 +169,12 @@ namespace E_CommerceWebApp.Controllers
             if (form.Photo != null && !_imageService.CheckImage(form.Photo))
             {
                 ModelState.AddModelError(nameof(form.Photo),
+                    _localizer["Use a PNG or JPG image up to {0} MB.", ImageService.ImageMaxSizeMB]);
+            }
+
+            if (form.GalleryPhotos != null && form.GalleryPhotos.Any(p => p != null && !_imageService.CheckImage(p)))
+            {
+                ModelState.AddModelError(nameof(form.GalleryPhotos),
                     _localizer["Use a PNG or JPG image up to {0} MB.", ImageService.ImageMaxSizeMB]);
             }
         }

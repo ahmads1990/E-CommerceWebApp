@@ -60,9 +60,12 @@ namespace E_CommerceWebApp.Services
             if (product == null)
                 return null;
 
+            var galleryIds = await _productRepo.GetProductGalleryImageIdsAsync(productId);
+
             var viewModel = new ProductDetailsViewModel
             {
                 Product = product,
+                GalleryImageIds = galleryIds,
                 SameCategory = (await _productRepo.GetFilteredProductsAsync(
                         new ProductFilter { CategoryId = product.CategoryId }, 1, relatedCount + 1))
                     .Where(p => p.ProductID != product.ProductID).Take(relatedCount)
@@ -92,6 +95,7 @@ namespace E_CommerceWebApp.Services
                 return null;
 
             var form = ProductFormViewModel.From(product);
+            form.ExistingGalleryImageIds = await _productRepo.GetProductGalleryImageIdsAsync(productId);
             await FillFormOptionsAsync(form);
             return form;
         }
@@ -104,6 +108,15 @@ namespace E_CommerceWebApp.Services
             if (form.Photo != null && _imageService.CheckImage(form.Photo))
             {
                 product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
+            }
+
+            if (form.GalleryPhotos != null)
+            {
+                int order = 0;
+                foreach (var photo in form.GalleryPhotos.Where(p => p != null && _imageService.CheckImage(p)))
+                {
+                    product.Images.Add(ProductFormViewModel.ToImage(photo, order++));
+                }
             }
 
             await _productRepo.AddNewProductAsync(product);
@@ -121,6 +134,24 @@ namespace E_CommerceWebApp.Services
             if (form.Photo != null && _imageService.CheckImage(form.Photo))
             {
                 product.ProductImage = ProductFormViewModel.ToImage(form.Photo);
+            }
+
+            if (form.RemoveGalleryImageIds != null)
+            {
+                foreach (int imageId in form.RemoveGalleryImageIds)
+                {
+                    await _productRepo.DeleteGalleryImageAsync(productId, imageId);
+                }
+            }
+
+            if (form.GalleryPhotos != null)
+            {
+                var existingIds = await _productRepo.GetProductGalleryImageIdsAsync(productId);
+                int order = existingIds.Count;
+                foreach (var photo in form.GalleryPhotos.Where(p => p != null && _imageService.CheckImage(p)))
+                {
+                    product.Images.Add(ProductFormViewModel.ToImage(photo, order++));
+                }
             }
 
             await _productRepo.UpdateProductAsync(product);
@@ -142,8 +173,18 @@ namespace E_CommerceWebApp.Services
             return await _productRepo.GetProductImageDataAsync(productId);
         }
 
+        public async Task<byte[]?> GetGalleryImageAsync(int imageId)
+        {
+            return await _productRepo.GetGalleryImageDataAsync(imageId);
+        }
+
         public async Task FillFormOptionsAsync(ProductFormViewModel form)
         {
+            if (form.ProductID != null && form.ExistingGalleryImageIds.Count == 0)
+            {
+                form.ExistingGalleryImageIds = await _productRepo.GetProductGalleryImageIdsAsync(form.ProductID.Value);
+            }
+
             var categories = await _categoryRepo.GetAllCategoriesAsync();
             form.Categories = categories
                 .Select(c => new SelectListItem(_localizer[c.CategoryName], c.CategoryID.ToString()))

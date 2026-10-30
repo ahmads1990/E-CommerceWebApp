@@ -1,4 +1,4 @@
-﻿@model E_CommerceWebApp.ViewModel.PagedViewModel<IEnumerable<E_CommerceWebApp.Models.Product>>
+@model E_CommerceWebApp.ViewModel.PagedViewModel<IEnumerable<E_CommerceWebApp.Models.Product>>
 @inject ICategoryRepo CategoryRepo
 @inject ILookupRepo LookupRepo
 @{
@@ -16,7 +16,7 @@
     ViewData["Title"] = heading;
 
     // keep the active filters on every paging link
-    object Route(int page) => new { searchQuery = filter.SearchQuery, categoryId = filter.CategoryId, prefectureId = filter.PrefectureId, dietId = filter.DietId, pageNumber = page, pageSize = Model.PageSize };
+    object Route(int page) => new { searchQuery = filter.SearchQuery, categoryId = filter.CategoryId, prefectureId = filter.PrefectureId, dietId = filter.DietId, sortBy = filter.SortBy, pageNumber = page, pageSize = Model.PageSize };
 }
 
 <div class="wrap">
@@ -36,21 +36,39 @@
             @if (filter.CategoryId != null) { <input type="hidden" name="categoryId" value="@filter.CategoryId" /> }
             @if (filter.PrefectureId != null) { <input type="hidden" name="prefectureId" value="@filter.PrefectureId" /> }
             @if (filter.DietId != null) { <input type="hidden" name="dietId" value="@filter.DietId" /> }
+            @if (!string.IsNullOrEmpty(filter.SortBy)) { <input type="hidden" name="sortBy" value="@filter.SortBy" /> }
             <button type="submit">@L["Search"]</button>
         </form>
 
-        <nav class="filters" aria-label="@L["Filter snacks"]">
-            <a asp-action="DisplayProducts" aria-current="@(filter.IsEmpty ? "true" : null)">@L["All"]</a>
-            @foreach (var c in categories)
-            {
-                <a asp-action="DisplayProducts" asp-route-categoryId="@c.CategoryID" aria-current="@(c.CategoryID == filter.CategoryId ? "true" : null)">@L[c.CategoryName]</a>
-            }
-            <span class="filters__sep" aria-hidden="true"></span>
-            @foreach (var d in diets)
-            {
-                <a asp-action="DisplayProducts" asp-route-dietId="@d.DietID" aria-current="@(d.DietID == filter.DietId ? "true" : null)">@L[d.Name]</a>
-            }
-        </nav>
+        <div class="catalog-toolbar">
+            <nav class="filters" aria-label="@L["Filter snacks"]">
+                <a asp-action="DisplayProducts" asp-route-sortBy="@filter.SortBy" aria-current="@(filter.CategoryId == null && filter.DietId == null ? "true" : null)">@L["All"]</a>
+                @foreach (var c in categories)
+                {
+                    <a asp-action="DisplayProducts" asp-route-categoryId="@c.CategoryID" asp-route-sortBy="@filter.SortBy" aria-current="@(c.CategoryID == filter.CategoryId ? "true" : null)">@L[c.CategoryName]</a>
+                }
+                <span class="filters__sep" aria-hidden="true"></span>
+                @foreach (var d in diets)
+                {
+                    <a asp-action="DisplayProducts" asp-route-dietId="@d.DietID" asp-route-sortBy="@filter.SortBy" aria-current="@(d.DietID == filter.DietId ? "true" : null)">@L[d.Name]</a>
+                }
+            </nav>
+
+            <form class="catalog-sort" method="get" asp-action="DisplayProducts">
+                @if (!string.IsNullOrEmpty(filter.SearchQuery)) { <input type="hidden" name="searchQuery" value="@filter.SearchQuery" /> }
+                @if (filter.CategoryId != null) { <input type="hidden" name="categoryId" value="@filter.CategoryId" /> }
+                @if (filter.PrefectureId != null) { <input type="hidden" name="prefectureId" value="@filter.PrefectureId" /> }
+                @if (filter.DietId != null) { <input type="hidden" name="dietId" value="@filter.DietId" /> }
+                <label for="catalog-sort-select" class="visually-hidden">@L["Sort by"]</label>
+                <select id="catalog-sort-select" name="sortBy" class="catalog-sort__select" onchange="this.form.submit()">
+                    <option value="" selected="@(string.IsNullOrEmpty(filter.SortBy))">@L["Sort: Featured"]</option>
+                    <option value="price_asc" selected="@(filter.SortBy == "price_asc")">@L["Price: Low to High"]</option>
+                    <option value="price_desc" selected="@(filter.SortBy == "price_desc")">@L["Price: High to Low"]</option>
+                    <option value="name_asc" selected="@(filter.SortBy == "name_asc")">@L["Name: A to Z"]</option>
+                    <option value="newest" selected="@(filter.SortBy == "newest")">@L["Newest Arrivals"]</option>
+                </select>
+            </form>
+        </div>
     </header>
 
     @if (!Model.Data.Any())

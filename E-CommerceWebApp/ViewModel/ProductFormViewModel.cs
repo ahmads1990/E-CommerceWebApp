@@ -20,6 +20,10 @@ namespace E_CommerceWebApp.ViewModel
         [Display(Name = "Price")]
         public decimal Price { get; set; }
 
+        [Range(0, 100000, ErrorMessage = "The {0} must be between {1} and {2}.")]
+        [Display(Name = "Stock")]
+        public int UnitsInStock { get; set; } = 25;
+
         [Required(ErrorMessage = "The {0} field is required.")]
         [Display(Name = "Aisle")]
         public int? CategoryId { get; set; }
@@ -37,7 +41,12 @@ namespace E_CommerceWebApp.ViewModel
         [Display(Name = "Photo")]
         public IFormFile? Photo { get; set; }
 
+        [Display(Name = "Gallery photos")]
+        public List<IFormFile>? GalleryPhotos { get; set; }
+
         public bool HasPhoto { get; set; }
+        public List<int> ExistingGalleryImageIds { get; set; } = new();
+        public List<int> RemoveGalleryImageIds { get; set; } = new();
 
         public List<SelectListItem> Categories { get; set; } = new();
         public List<SelectListItem> Prefectures { get; set; } = new();
@@ -50,6 +59,7 @@ namespace E_CommerceWebApp.ViewModel
             ProductName = product.ProductName,
             Description = product.Description,
             Price = product.Price,
+            UnitsInStock = product.UnitsInStock,
             CategoryId = product.CategoryId,
             PrefectureId = product.PrefectureId,
             Size = product.Size,
@@ -64,6 +74,7 @@ namespace E_CommerceWebApp.ViewModel
             product.ProductName = ProductName.Trim();
             product.Description = Description?.Trim() ?? "";
             product.Price = Price;
+            product.UnitsInStock = Math.Max(0, UnitsInStock);
             product.CategoryId = CategoryId!.Value;
             product.PrefectureId = PrefectureId;
             product.Size = string.IsNullOrWhiteSpace(Size) ? null : Size.Trim();
@@ -76,11 +87,11 @@ namespace E_CommerceWebApp.ViewModel
                 product.Allergens.Add(allergen);
         }
 
-        public static ProductImage ToImage(IFormFile photo)
+        public static ProductImage ToImage(IFormFile photo, int sortOrder = 0)
         {
             using var memoryStream = new MemoryStream();
             photo.CopyTo(memoryStream);
-            return new ProductImage { CreatedAt = DateTime.Now, ImageData = memoryStream.ToArray() };
+            return new ProductImage { CreatedAt = DateTime.Now, ImageData = memoryStream.ToArray(), SortOrder = sortOrder };
         }
     }
 }

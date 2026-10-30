@@ -41,8 +41,8 @@ namespace E_CommerceWebApp.Tests
             var category = new Category { CategoryID = 1, CategoryName = "Snacks", Color = "matcha" };
             _dbContext.Categories.Add(category);
 
-            var product1 = new Product { ProductID = 1, ProductName = "Matcha Cookie", Description = "A crisp matcha cookie", Price = 3.50m, CategoryId = 1 };
-            var product2 = new Product { ProductID = 2, ProductName = "Senbei Rice Cracker", Description = "Traditional roasted senbei", Price = 2.00m, CategoryId = 1 };
+            var product1 = new Product { ProductID = 1, ProductName = "Matcha Cookie", Description = "A crisp matcha cookie", Price = 3.50m, UnitsInStock = 100, CategoryId = 1 };
+            var product2 = new Product { ProductID = 2, ProductName = "Senbei Rice Cracker", Description = "Traditional roasted senbei", Price = 2.00m, UnitsInStock = 100, CategoryId = 1 };
             _dbContext.Products.AddRange(product1, product2);
             _dbContext.SaveChanges();
 
@@ -99,6 +99,24 @@ namespace E_CommerceWebApp.Tests
         }
 
         [Test]
+        public async Task AddProductToCartAsync_FailsWhenOutOfStockOrExceedsStock()
+        {
+            var soldOut = new Product { ProductID = 3, ProductName = "Limited Yuzu Candy", Description = "Sold out", Price = 4.00m, UnitsInStock = 0, CategoryId = 1 };
+            var scarce = new Product { ProductID = 4, ProductName = "Rare Mochi", Description = "Only 1 left", Price = 5.00m, UnitsInStock = 1, CategoryId = 1 };
+            _dbContext.Products.AddRange(soldOut, scarce);
+            await _dbContext.SaveChangesAsync();
+
+            var cart = await _cartService.GetOrCreateUserCartAsync("user123");
+
+            // Out-of-stock item cannot be added
+            Assert.That(await _cartService.AddProductToCartAsync(cart.Id, 3), Is.False);
+
+            // Scarce item (stock=1) can be added once, but second add is blocked
+            Assert.That(await _cartService.AddProductToCartAsync(cart.Id, 4), Is.True);
+            Assert.That(await _cartService.AddProductToCartAsync(cart.Id, 4), Is.False);
+        }
+
+        [Test]
         public async Task UpdateItemQuantityAsync_UpdatesAndEnforcesBounds()
         {
             var cart = await _cartService.GetOrCreateUserCartAsync("user123");
@@ -123,6 +141,15 @@ namespace E_CommerceWebApp.Tests
             await _cartService.UpdateItemQuantityAsync(cart.Id, item.ID, -10);
             count = await _cartService.GetCartItemCountAsync(cart.Id);
             Assert.That(count, Is.EqualTo(1));
+
+            // Clamp to product UnitsInStock when stock < 99
+            var product = await _dbContext.Products.FindAsync(1);
+            product!.UnitsInStock = 7;
+            await _dbContext.SaveChangesAsync();
+
+            await _cartService.UpdateItemQuantityAsync(cart.Id, item.ID, 20);
+            count = await _cartService.GetCartItemCountAsync(cart.Id);
+            Assert.That(count, Is.EqualTo(7));
         }
 
         [Test]

@@ -9,6 +9,7 @@ namespace E_CommerceWebApp.Models
         public string ProductName { get; set; }
         public string Description { get; set; }
         public decimal Price { get; set; }
+        public int UnitsInStock { get; set; } = 100;
         [MaxLength(100)]
         public string? Size { get; set; }
         // nav prop
@@ -18,5 +19,6 @@ namespace E_CommerceWebApp.Models
         public Prefecture? Prefecture { get; set; }
         public ICollection<Diet> Diets { get; set; } = new List<Diet>();
         public ICollection<Allergen> Allergens { get; set; } = new List<Allergen>();
+        public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
     }
 }

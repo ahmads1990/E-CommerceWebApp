@@ -42,6 +42,14 @@
                                 <p class="line__meta">@L["From {0}", L[product.Prefecture.Name]]</p>
                             }
                             <p class="line__meta" dir="ltr">$@product.Price.ToString("0.00") @L["each"]</p>
+                            @if (product.UnitsInStock <= 0)
+                            {
+                                <p class="line__meta" style="color: var(--danger); font-weight: 600;">@L["Out of stock"]</p>
+                            }
+                            else if (product.UnitsInStock <= 5)
+                            {
+                                <p class="line__meta">@L["Only {0} left in stock", product.UnitsInStock]</p>
+                            }
                         </div>
                         <div class="line__qty" role="group" aria-label="@L["Quantity for {0}", product.ProductName]">
                             <form method="post" asp-action="UpdateCartItemAmount">
@@ -53,7 +61,7 @@
                             <form method="post" asp-action="UpdateCartItemAmount">
                                 <input type="hidden" name="itemID" value="@item.ID" />
                                 <input type="hidden" name="amount" value="@(item.Amount + 1)" />
-                                <button class="qty-btn" type="submit" aria-label="@L["Increase quantity"]"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                                <button class="qty-btn" type="submit" disabled="@(item.Amount >= product.UnitsInStock)" aria-label="@L["Increase quantity"]"><i class="bi bi-plus" aria-hidden="true"></i></button>
                             </form>
                         </div>
                         <p class="line__total" dir="ltr">$@lineTotal.ToString("0.00")</p>

@@ -7,7 +7,8 @@ namespace E_CommerceWebApp.ViewModel
         public int? CategoryId { get; set; }
         public int? PrefectureId { get; set; }
         public int? DietId { get; set; }
+        public string? SortBy { get; set; }
 
-        public bool IsEmpty => string.IsNullOrEmpty(SearchQuery) && CategoryId == null && PrefectureId == null && DietId == null;
+        public bool IsEmpty => string.IsNullOrEmpty(SearchQuery) && CategoryId == null && PrefectureId == null && DietId == null && string.IsNullOrEmpty(SortBy);
     }
 }

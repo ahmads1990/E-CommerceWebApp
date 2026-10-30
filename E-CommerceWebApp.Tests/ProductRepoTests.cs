@@ -204,5 +204,67 @@ namespace E_CommerceWebApp.Tests
             Assert.That(diets.Select(d => d.Name), Is.EqualTo(new[] { "Vegan" }));
             Assert.That((await lookupRepo.GetPrefecturesAsync()).Count(), Is.EqualTo(47));
         }
+        [Test]
+        public async Task GetFilteredProducts_SortByPriceAsc_ReturnsAscending()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { SortBy = "price_asc" }, 1, 10);
+            var prices = result.Select(p => p.Price).ToList();
+            Assert.That(prices, Is.EqualTo(prices.OrderBy(p => p).ToList()));
+            Assert.That(prices.First(), Is.EqualTo(10m));
+            Assert.That(prices.Last(), Is.EqualTo(20m));
+        }
+
+        [Test]
+        public async Task GetFilteredProducts_SortByPriceDesc_ReturnsDescending()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { SortBy = "price_desc" }, 1, 10);
+            var prices = result.Select(p => p.Price).ToList();
+            Assert.That(prices, Is.EqualTo(prices.OrderByDescending(p => p).ToList()));
+            Assert.That(prices.First(), Is.EqualTo(20m));
+            Assert.That(prices.Last(), Is.EqualTo(10m));
+        }
+
+        [Test]
+        public async Task GetFilteredProducts_SortByNameAsc_ReturnsAlphabetical()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { SortBy = "name_asc" }, 1, 10);
+            var names = result.Select(p => p.ProductName).ToList();
+            Assert.That(names, Is.EqualTo(new[] { "product1", "product2" }));
+        }
+
+        [Test]
+        public async Task GetFilteredProducts_SortByNewest_ReturnsHighestIdFirst()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var result = await productRepo.GetFilteredProductsAsync(new ProductFilter { SortBy = "newest" }, 1, 10);
+            var ids = result.Select(p => p.ProductID).ToList();
+            Assert.That(ids.First(), Is.EqualTo(200));
+            Assert.That(ids.Last(), Is.EqualTo(100));
+        }
+
+        [Test]
+        public async Task GalleryImages_AddListAndDelete_WorksCorrectly()
+        {
+            productRepo = new ProductRepo(dbContext);
+            var product = await productRepo.GetProductByIDAsync(100);
+            product.Images.Add(new ProductImage { ImageData = new byte[] { 1, 2, 3 }, CreatedAt = DateTime.UtcNow, SortOrder = 0 });
+            product.Images.Add(new ProductImage { ImageData = new byte[] { 4, 5, 6 }, CreatedAt = DateTime.UtcNow, SortOrder = 1 });
+            await productRepo.UpdateProductAsync(product);
+
+            var ids = await productRepo.GetProductGalleryImageIdsAsync(100);
+            Assert.That(ids, Has.Count.EqualTo(2));
+
+            var data = await productRepo.GetGalleryImageDataAsync(ids[0]);
+            Assert.That(data, Is.EqualTo(new byte[] { 1, 2, 3 }));
+
+            bool deleted = await productRepo.DeleteGalleryImageAsync(100, ids[0]);
+            Assert.That(deleted, Is.True);
+
+            var remaining = await productRepo.GetProductGalleryImageIdsAsync(100);
+            Assert.That(remaining, Is.EqualTo(new[] { ids[1] }));
+        }
     }
 }

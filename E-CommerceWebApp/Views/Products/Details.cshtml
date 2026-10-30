@@ -3,6 +3,11 @@
     var product = Model.Product;
     var prefecture = product.Prefecture;
     var hue = "hue-" + product.Category.Color;
+    var galleryIds = Model.GalleryImageIds ?? new List<int>();
+    bool hasMainPhoto = product.ProductImageID != null;
+    string? mainSrc = hasMainPhoto
+        ? Url.Action("Image", "Products", new { id = product.ProductID })
+        : (galleryIds.Count > 0 ? Url.Action("GalleryImage", "Products", new { id = galleryIds[0] }) : null);
     ViewData["Title"] = product.ProductName;
 }
 
@@ -14,14 +19,37 @@
     </nav>
 
     <article class="pdp" aria-labelledby="pdp-name">
-        <div class="pdp__photo">
-            @if (product.ProductImageID != null)
+        <div class="pdp__media">
+            <div class="pdp__photo">
+                @if (mainSrc != null)
+                {
+                    <img id="pdp-main-img" src="@mainSrc" alt="@product.ProductName" width="900" height="900" fetchpriority="high" />
+                }
+                else
+                {
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                }
+            </div>
+
+            @if ((hasMainPhoto && galleryIds.Count > 0) || galleryIds.Count > 1)
             {
-                <img src="@Url.Action("Image", "Products", new { id = product.ProductID })" alt="@product.ProductName" width="900" height="900" fetchpriority="high" />
-            }
-            else
-            {
-                <i class="bi bi-image" aria-hidden="true"></i>
+                <div class="pdp__thumbs" role="region" aria-label="@L["Product photos"]">
+                    @if (hasMainPhoto)
+                    {
+                        var primaryUrl = Url.Action("Image", "Products", new { id = product.ProductID });
+                        <button type="button" class="pdp__thumb" data-gallery-thumb="@primaryUrl" aria-current="true" aria-label="@L["Photo {0}", 1]">
+                            <img src="@primaryUrl" alt="" loading="lazy" width="120" height="120" />
+                        </button>
+                    }
+                    @for (int i = 0; i < galleryIds.Count; i++)
+                    {
+                        var gUrl = Url.Action("GalleryImage", "Products", new { id = galleryIds[i] });
+                        bool isFirst = !hasMainPhoto && i == 0;
+                        <button type="button" class="pdp__thumb" data-gallery-thumb="@gUrl" aria-current="@(isFirst ? "true" : "false")" aria-label="@L["Photo {0}", (hasMainPhoto ? i + 2 : i + 1)]">
+                            <img src="@gUrl" alt="" loading="lazy" width="120" height="120" />
+                        </button>
+                    }
+                </div>
             }
         </div>
 
@@ -34,7 +62,21 @@
                     <a asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">@L["From {0}", L[prefecture.Name]]</a>
                 </p>
             }
-            <p class="pdp__price" dir="ltr">$@product.Price.ToString("0.00")</p>
+            <div class="pdp__price-row">
+                <p class="pdp__price" dir="ltr">$@product.Price.ToString("0.00")</p>
+                @if (product.UnitsInStock <= 0)
+                {
+                    <span class="stock-pill stock-pill--out">@L["Out of stock"]</span>
+                }
+                else if (product.UnitsInStock <= 5)
+                {
+                    <span class="stock-pill stock-pill--low">@L["Only {0} left in stock", product.UnitsInStock]</span>
+                }
+                else
+                {
+                    <span class="stock-pill stock-pill--ok">@L["In stock"]</span>
+                }
+            </div>
             <partial name="_AddToCartPartial" model="product" view-data='new ViewDataDictionary(ViewData) { ["Large"] = true }' />
 
             @if (!string.IsNullOrWhiteSpace(product.Description))

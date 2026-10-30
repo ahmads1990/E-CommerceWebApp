@@ -1,4 +1,4 @@
-﻿// Oyatsu storefront behaviour: theme toggle and add-to-cart from shelf tags.
+// Oyatsu storefront behaviour: theme toggle, gallery switcher, and add-to-cart from shelf tags.
 (function () {
     "use strict";
 
@@ -47,6 +47,21 @@
             photoPreview.replaceChildren(img);
         });
     }
+
+    // ---------- PDP Gallery Thumbnails ----------
+    document.addEventListener("click", function (event) {
+        var thumb = event.target.closest("[data-gallery-thumb]");
+        if (!thumb) return;
+        var mainImg = document.getElementById("pdp-main-img");
+        if (!mainImg) return;
+        mainImg.src = thumb.dataset.galleryThumb;
+        var container = thumb.closest(".pdp__thumbs");
+        if (container) {
+            container.querySelectorAll("[data-gallery-thumb]").forEach(function (btn) {
+                btn.setAttribute("aria-current", btn === thumb ? "true" : "false");
+            });
+        }
+    });
 
     // ---------- Add to cart ----------
     var cartCount = document.querySelector("[data-cart-count]");

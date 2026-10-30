@@ -82,6 +82,7 @@ namespace E_CommerceWebApp.Tests
                 ProductName = "Senbei",
                 Description = "Crispy rice snack",
                 Price = 8.50m,
+                UnitsInStock = 20,
                 CategoryId = 1
             };
             _dbContext.Products.Add(prod);
@@ -190,7 +191,36 @@ namespace E_CommerceWebApp.Tests
         }
 
         [Test]
-        public async Task PlaceOrderAsync_CreatesOrder_ClearsCart_AndSendsEmail()
+        public async Task PlaceOrderAsync_Fails_WhenInsufficientStock()
+        {
+            var prod = await _dbContext.Products.FindAsync(1);
+            prod!.UnitsInStock = 2;
+
+            var cart = new Cart { Id = 10, UserId = "user123", TimeCreated = DateTime.UtcNow };
+            cart.CartItems = new List<CartItem>
+            {
+                new CartItem { ID = 1, CartID = 10, ProductID = 1, Amount = 5 }
+            };
+            _dbContext.Carts.Add(cart);
+            await _dbContext.SaveChangesAsync();
+
+            var model = new CheckoutViewModel
+            {
+                FullName = "Taro Yamada",
+                StreetAddress = "123 Sakura Way",
+                City = "Tokyo",
+                PostalCode = "100-0001",
+                PhoneNumber = "+81-3-1234-5678"
+            };
+
+            var result = await _orderService.PlaceOrderAsync("user123", 10, model);
+            Assert.That(result.Success, Is.False);
+            Assert.That(result.ErrorMessage, Does.Contain("Senbei"));
+            Assert.That(prod.UnitsInStock, Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task PlaceOrderAsync_CreatesOrder_DeductsStock_ClearsCart_AndSendsEmail()
         {
             var cart = new Cart { Id = 10, UserId = "user123", TimeCreated = DateTime.UtcNow };
             cart.CartItems = new List<CartItem>
@@ -216,6 +246,10 @@ namespace E_CommerceWebApp.Tests
             Assert.That(result.Order!.OrderStatus, Is.EqualTo(OrderStatus.Waiting));
             Assert.That(result.Order.OrderItems.Count(), Is.EqualTo(1));
             Assert.That(result.Order.OrderItems.First().SinglePrice, Is.EqualTo(8.50m));
+
+            // Stock should be decremented from 20 to 17
+            var prodInDb = await _dbContext.Products.FindAsync(1);
+            Assert.That(prodInDb!.UnitsInStock, Is.EqualTo(17));
 
             // Cart should now be empty
             var cartInDb = await _dbContext.Carts.Include(c => c.CartItems).FirstOrDefaultAsync(c => c.Id == 10);

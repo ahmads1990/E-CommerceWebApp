@@ -15,6 +15,16 @@ namespace E_CommerceWebApp.Services.Repositories
 
         public async Task<Order> ConfirmCartToOrderAsync(Cart cart)
         {
+            foreach (var cartItem in cart.CartItems)
+            {
+                var product = cartItem.Product
+                    ?? await _dbContext.Products.FirstOrDefaultAsync(p => p.ProductID == cartItem.ProductID);
+                if (product != null)
+                {
+                    product.UnitsInStock = Math.Max(0, product.UnitsInStock - cartItem.Amount);
+                }
+            }
+
             var newOrder = new Order
             {
                 OrderStatus = OrderStatus.Waiting,

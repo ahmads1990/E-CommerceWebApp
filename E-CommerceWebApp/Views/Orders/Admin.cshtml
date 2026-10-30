@@ -15,6 +15,7 @@
     </header>
 
     <nav class="admin__tabs" aria-label="@L["Store admin"]">
+        <a asp-controller="Admin" asp-action="Index">@L["Dashboard"]</a>
         <a asp-controller="Products" asp-action="Index">@L["Products"]</a>
         <a asp-controller="Category" asp-action="Index">@L["Aisles"]</a>
         <a asp-controller="Orders" asp-action="Admin" aria-current="page">@L["Orders"]</a>

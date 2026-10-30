@@ -13,6 +13,7 @@
     </header>
 
     <nav class="admin__tabs" aria-label="@L["Store admin"]">
+        <a asp-controller="Admin" asp-action="Index">@L["Dashboard"]</a>
         <a asp-controller="Products" asp-action="Index" aria-current="page">@L["Products"]</a>
         <a asp-controller="Category" asp-action="Index">@L["Aisles"]</a>
         <a asp-controller="Orders" asp-action="Admin">@L["Orders"]</a>
@@ -45,6 +46,7 @@
                         <th scope="col">@L["Name"]</th>
                         <th scope="col">@L["Aisle"]</th>
                         <th scope="col">@L["From"]</th>
+                        <th scope="col" class="num">@L["Stock"]</th>
                         <th scope="col" class="num">@L["Price"]</th>
                         <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </tr>
@@ -66,6 +68,20 @@
                             <td class="table-oy__main"><a asp-action="Details" asp-route-productID="@item.ProductID" lang="en" dir="auto">@item.ProductName</a></td>
                             <td><span class="dot hue-@item.Category.Color" aria-hidden="true"></span>@L[item.Category.CategoryName]</td>
                             <td>@(item.Prefecture != null ? L[item.Prefecture.Name].Value : "—")</td>
+                            <td class="num" dir="ltr">
+                                @if (item.UnitsInStock <= 0)
+                                {
+                                    <span class="stock-pill stock-pill--out">@L["Out of stock"]</span>
+                                }
+                                else if (item.UnitsInStock <= 5)
+                                {
+                                    <span class="stock-pill stock-pill--low">@item.UnitsInStock</span>
+                                }
+                                else
+                                {
+                                    <span>@item.UnitsInStock</span>
+                                }
+                            </td>
                             <td class="num" dir="ltr">$@item.Price.ToString("0.00")</td>
                             <td class="table-oy__actions">
                                 <a class="link-btn" asp-action="Update" asp-route-productID="@item.ProductID"><i class="bi bi-pencil" aria-hidden="true"></i> @L["Edit"]</a>

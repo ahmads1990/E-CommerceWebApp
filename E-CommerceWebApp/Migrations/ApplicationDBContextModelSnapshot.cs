@@ -776,6 +776,11 @@ namespace E_CommerceWebApp.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("UnitsInStock")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(25);
+
                     b.HasKey("ProductID");
 
                     b.HasIndex("CategoryId");
@@ -802,7 +807,15 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<int?>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
                     b.HasKey("ProductImageID");
+
+                    b.HasIndex("ProductID");
 
                     b.ToTable("ProductImage");
                 });
@@ -1056,6 +1069,16 @@ namespace E_CommerceWebApp.Migrations
                     b.Navigation("ProductImage");
                 });
 
+            modelBuilder.Entity("E_CommerceWebApp.Models.ProductImage", b =>
+                {
+                    b.HasOne("E_CommerceWebApp.Models.Product", "Product")
+                        .WithMany("Images")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -1125,6 +1148,11 @@ namespace E_CommerceWebApp.Migrations
             modelBuilder.Entity("E_CommerceWebApp.Models.Prefecture", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Product", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }
