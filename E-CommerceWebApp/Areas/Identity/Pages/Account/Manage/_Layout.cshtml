@@ -1,0 +1,20 @@
+@* Overrides the Identity UI package's manage layout: account nav + page, on the store's layout *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="wrap">
+    <header class="page-head">
+        <h1 class="page-head__title">@L["Your account"]</h1>
+    </header>
+    <div class="account">
+        <partial name="_ManageNav" />
+        <div class="account__body">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

@@ -1,5 +1,14 @@
-﻿<a asp-controller="Cart" asp-action="" class="btn btn-dark rounded-pill">
-    <i class="bi bi-cart2"></i>
-    Cart
-    <span class="badge bg-dark text-white ms-1 "></span>
+@using E_CommerceWebApp.Services.Interfaces
+@inject ICartService CartService
+@{
+    // number of items in the signed-in user's cart (cart id lives in a claim)
+    int itemCount = 0;
+    if (int.TryParse(User.FindFirst(CustomClaims.CartId)?.Value, out var cartId))
+    {
+        itemCount = await CartService.GetCartItemCountAsync(cartId);
+    }
+}
+<a class="tool tool--cart" asp-area="" asp-controller="Cart" asp-action="Index" aria-label="@L["Cart, {0} items", itemCount]" data-label-template="@L["Cart, {0} items", "{0}"]">
+    <i class="bi bi-bag" aria-hidden="true"></i>
+    <span class="cart-count" data-cart-count aria-hidden="true">@itemCount</span>
 </a>

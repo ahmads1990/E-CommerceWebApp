@@ -1,13 +1,17 @@
-﻿namespace E_CommerceWebApp.Services.Repositories.Interfaces
+using E_CommerceWebApp.Models;
+
+namespace E_CommerceWebApp.Services.Repositories.Interfaces
 {
     public interface IOrderRepo
     {
-        public Task<Order> ConfirmCartToOrderAsync(Cart cart);
-        public Task<Order>? GetOrderById(int orderId);
-        public Task<IEnumerable<Order>> GetUserOrdersAsync(string userId);
-        public Task<IEnumerable<Order>> GetOrdersWithStatusAsync(OrderStatus newOrderStatus);
-        public Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus orderStatus);
-        public Task<bool> ConfirmOrderAsync(int orderId);
-        public Task<bool> CancelOrderAsync(int orderId);
+        Task<Order> ConfirmCartToOrderAsync(Cart cart);
+        Task<Order?> GetOrderById(int orderId);
+        Task<Order?> GetOrderDetailsByIdAsync(int orderId);
+        Task<IEnumerable<Order>> GetUserOrdersAsync(string userId);
+        Task<IEnumerable<Order>> GetAllOrdersAsync(OrderStatus? status = null);
+        Task<IEnumerable<Order>> GetOrdersWithStatusAsync(OrderStatus newOrderStatus);
+        Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus orderStatus);
+        Task<bool> ConfirmOrderAsync(int orderId);
+        Task<bool> CancelOrderAsync(int orderId);
     }
 }

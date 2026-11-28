@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="1 Bag (40g)" xml:space="preserve"><value>كيس واحد (40 غ)</value></data>
+  <data name="A demo store built for a portfolio. Product names, descriptions and photos are used for illustration only; nothing here is for sale." xml:space="preserve"><value>متجر تجريبي ضمن معرض أعمال. أسماء المنتجات وأوصافها وصورها للتوضيح فقط، ولا يوجد هنا شيء للبيع.</value></data>
+  <data name="About" xml:space="preserve"><value>عن المتجر</value></data>
+  <data name="Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Account menu" xml:space="preserve"><value>قائمة الحساب</value></data>
+  <data name="Account settings" xml:space="preserve"><value>إعدادات الحساب</value></data>
+  <data name="Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Add" xml:space="preserve"><value>أضف</value></data>
+  <data name="Add aisle" xml:space="preserve"><value>أضف الممر</value></data>
+  <data name="Add another way to log in" xml:space="preserve"><value>أضف طريقة أخرى لتسجيل الدخول</value></data>
+  <data name="Add product" xml:space="preserve"><value>أضف المنتج</value></data>
+  <data name="Add to cart" xml:space="preserve"><value>أضف إلى السلة</value></data>
+  <data name="Add {0} to cart" xml:space="preserve"><value>أضف {0} إلى السلة</value></data>
+  <data name="Added" xml:space="preserve"><value>تمت الإضافة</value></data>
+  <data name="Aichi" xml:space="preserve"><value>آيتشي</value></data>
+  <data name="Aisle" xml:space="preserve"><value>الممر</value></data>
+  <data name="Aisles" xml:space="preserve"><value>الممرات</value></data>
+  <data name="Aisles group products on the home page and in the catalog." xml:space="preserve"><value>الممرات تجمع المنتجات في الصفحة الرئيسية وفي الكتالوج.</value></data>
+  <data name="Akita" xml:space="preserve"><value>أكيتا</value></data>
+  <data name="Alcohol" xml:space="preserve"><value>كحول</value></data>
+  <data name="All" xml:space="preserve"><value>الكل</value></data>
+  <data name="All snacks" xml:space="preserve"><value>كل الوجبات الخفيفة</value></data>
+  <data name="Allergens" xml:space="preserve"><value>مسببات الحساسية</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="Always check the package for allergens before eating." xml:space="preserve"><value>تحقق دائمًا من العبوة بحثًا عن مسببات الحساسية قبل الأكل.</value></data>
+  <data name="An aisle with this name already exists." xml:space="preserve"><value>يوجد ممر بهذا الاسم بالفعل.</value></data>
+  <data name="Aomori" xml:space="preserve"><value>آوموري</value></data>
+  <data name="Back to log in" xml:space="preserve"><value>العودة لتسجيل الدخول</value></data>
+  <data name="Back to the shop" xml:space="preserve"><value>العودة إلى المتجر</value></data>
+  <data name="Beni" xml:space="preserve"><value>بيني (برتقالي محمر)</value></data>
+  <data name="Birth date" xml:space="preserve"><value>تاريخ الميلاد</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
+  <data name="Browse by prefecture" xml:space="preserve"><value>تصفح حسب المحافظة</value></data>
+  <data name="By prefecture" xml:space="preserve"><value>حسب المحافظة</value></data>
+  <data name="Calculated at checkout" xml:space="preserve"><value>يُحسب عند الدفع</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Cart" xml:space="preserve"><value>السلة</value></data>
+  <data name="Cart, {0} items" xml:space="preserve"><value>السلة، {0} عناصر</value></data>
+  <data name="Checkout" xml:space="preserve"><value>الدفع</value></data>
+  <data name="Checkout is coming soon in this demo." xml:space="preserve"><value>الدفع قادم قريبًا في هذا العرض التجريبي.</value></data>
+  <data name="Checkout is not built yet, so no payment details are ever asked for or stored." xml:space="preserve"><value>لم تُبنَ صفحة الدفع بعد، لذا لا نطلب أي بيانات دفع ولا نخزنها.</value></data>
+  <data name="Chiba" xml:space="preserve"><value>تشيبا</value></data>
+  <data name="Chips &amp; Savory Snacks" xml:space="preserve"><value>رقائق ووجبات مالحة</value></data>
+  <data name="Choose a colour." xml:space="preserve"><value>اختر لونًا.</value></data>
+  <data name="Choose a prefecture from the list." xml:space="preserve"><value>اختر محافظة من القائمة.</value></data>
+  <data name="Choose an aisle" xml:space="preserve"><value>اختر ممرًا</value></data>
+  <data name="Colour" xml:space="preserve"><value>اللون</value></data>
+  <data name="Confirm my account" xml:space="preserve"><value>تأكيد حسابي</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="Confirm your email" xml:space="preserve"><value>أكّد بريدك الإلكتروني</value></data>
+  <data name="Continue with {0}" xml:space="preserve"><value>المتابعة باستخدام {0}</value></data>
+  <data name="Cookies" xml:space="preserve"><value>ملفات تعريف الارتباط</value></data>
+  <data name="Cookies &amp; Biscuits" xml:space="preserve"><value>كعك وبسكويت</value></data>
+  <data name="Create account" xml:space="preserve"><value>إنشاء الحساب</value></data>
+  <data name="Create an account" xml:space="preserve"><value>أنشئ حسابًا</value></data>
+  <data name="Crustacean shellfish" xml:space="preserve"><value>قشريات</value></data>
+  <data name="Decrease quantity" xml:space="preserve"><value>إنقاص الكمية</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Delete my account" xml:space="preserve"><value>حذف حسابي</value></data>
+  <data name="Delete “{0}”? This can't be undone." xml:space="preserve"><value>حذف «{0}»؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Deleting your data removes your account for good. It can't be recovered." xml:space="preserve"><value>حذف بياناتك يزيل حسابك نهائيًا ولا يمكن استعادته.</value></data>
+  <data name="Demo admin account" xml:space="preserve"><value>حساب المدير التجريبي</value></data>
+  <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Diet" xml:space="preserve"><value>النظام الغذائي</value></data>
+  <data name="Download my data" xml:space="preserve"><value>تنزيل بياناتي</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Edit aisle" xml:space="preserve"><value>تعديل الممر</value></data>
+  <data name="Edit product" xml:space="preserve"><value>تعديل المنتج</value></data>
+  <data name="Eggs" xml:space="preserve"><value>بيض</value></data>
+  <data name="Ehime" xml:space="preserve"><value>إيهيمه</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Error loading external login information during confirmation." xml:space="preserve"><value>حدث خطأ أثناء تحميل معلومات تسجيل الدخول الخارجي عند التأكيد.</value></data>
+  <data name="Error loading external login information." xml:space="preserve"><value>حدث خطأ أثناء تحميل معلومات تسجيل الدخول الخارجي.</value></data>
+  <data name="External logins" xml:space="preserve"><value>تسجيلات الدخول الخارجية</value></data>
+  <data name="Female" xml:space="preserve"><value>أنثى</value></data>
+  <data name="Filter snacks" xml:space="preserve"><value>تصفية الوجبات الخفيفة</value></data>
+  <data name="First name" xml:space="preserve"><value>الاسم الأول</value></data>
+  <data name="Fish" xml:space="preserve"><value>سمك</value></data>
+  <data name="Forgot your password?" xml:space="preserve"><value>نسيت كلمة المرور؟</value></data>
+  <data name="From" xml:space="preserve"><value>المنشأ</value></data>
+  <data name="From {0}" xml:space="preserve"><value>من {0}</value></data>
+  <data name="Fukui" xml:space="preserve"><value>فوكوي</value></data>
+  <data name="Fukuoka" xml:space="preserve"><value>فوكوأوكا</value></data>
+  <data name="Fukushima" xml:space="preserve"><value>فوكوشيما</value></data>
+  <data name="Gender" xml:space="preserve"><value>الجنس</value></data>
+  <data name="Gifu" xml:space="preserve"><value>غيفو</value></data>
+  <data name="Gluten-Free" xml:space="preserve"><value>خالٍ من الغلوتين</value></data>
+  <data name="Gummies &amp; Candies" xml:space="preserve"><value>علكة وحلوى</value></data>
+  <data name="Gunma" xml:space="preserve"><value>غونما</value></data>
+  <data name="Hiroshima" xml:space="preserve"><value>هيروشيما</value></data>
+  <data name="Hokkaido" xml:space="preserve"><value>هوكايدو</value></data>
+  <data name="Hyogo" xml:space="preserve"><value>هيوغو</value></data>
+  <data name="Ibaraki" xml:space="preserve"><value>إيباراكي</value></data>
+  <data name="Incorrect password." xml:space="preserve"><value>كلمة المرور غير صحيحة.</value></data>
+  <data name="Increase quantity" xml:space="preserve"><value>زيادة الكمية</value></data>
+  <data name="Invalid login attempt." xml:space="preserve"><value>محاولة تسجيل دخول غير صالحة.</value></data>
+  <data name="Ishikawa" xml:space="preserve"><value>إيشيكاوا</value></data>
+  <data name="Items" xml:space="preserve"><value>العناصر</value></data>
+  <data name="Iwate" xml:space="preserve"><value>إيواته</value></data>
+  <data name="Japan" xml:space="preserve"><value>اليابان</value></data>
+  <data name="Japanese snacks" xml:space="preserve"><value>وجبات خفيفة يابانية</value></data>
+  <data name="Japanese snacks sorted by where they come from and what you can eat." xml:space="preserve"><value>وجبات خفيفة يابانية مرتبة حسب مكان صنعها وما يناسب نظامك الغذائي.</value></data>
+  <data name="Japanese snacks, sorted by {0}." xml:space="preserve"><value>وجبات خفيفة يابانية، مرتبة حسب {0}.</value></data>
+  <data name="Kagawa" xml:space="preserve"><value>كاغاوا</value></data>
+  <data name="Kagoshima" xml:space="preserve"><value>كاغوشيما</value></data>
+  <data name="Kanagawa" xml:space="preserve"><value>كاناغاوا</value></data>
+  <data name="Keep a cart of snacks to try" xml:space="preserve"><value>احتفظ بسلة من الوجبات لتجربتها</value></data>
+  <data name="Keep shopping" xml:space="preserve"><value>مواصلة التسوق</value></data>
+  <data name="Kinako" xml:space="preserve"><value>كيناكو (بني)</value></data>
+  <data name="Kochi" xml:space="preserve"><value>كوتشي</value></data>
+  <data name="Kumamoto" xml:space="preserve"><value>كوماموتو</value></data>
+  <data name="Kyoto" xml:space="preserve"><value>كيوتو</value></data>
+  <data name="Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Last name" xml:space="preserve"><value>اسم العائلة</value></data>
+  <data name="Leave empty to keep the current photo." xml:space="preserve"><value>اتركه فارغًا للإبقاء على الصورة الحالية.</value></data>
+  <data name="Link your {0} account" xml:space="preserve"><value>اربط حساب {0}</value></data>
+  <data name="Log in" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Log in to keep your cart and pick up where you left off." xml:space="preserve"><value>سجّل الدخول لتحتفظ بسلتك وتكمل من حيث توقفت.</value></data>
+  <data name="Log in using your {0} account" xml:space="preserve"><value>سجّل الدخول باستخدام حساب {0}</value></data>
+  <data name="Log out" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Male" xml:space="preserve"><value>ذكر</value></data>
+  <data name="Manage categories" xml:space="preserve"><value>إدارة الممرات</value></data>
+  <data name="Manage products" xml:space="preserve"><value>إدارة المنتجات</value></data>
+  <data name="Matcha" xml:space="preserve"><value>ماتشا (أخضر)</value></data>
+  <data name="Matcha, senbei, yuzu…" xml:space="preserve"><value>ماتشا، سينبي، يوزو…</value></data>
+  <data name="Mie" xml:space="preserve"><value>ميه</value></data>
+  <data name="Milk" xml:space="preserve"><value>حليب</value></data>
+  <data name="Miyagi" xml:space="preserve"><value>مياغي</value></data>
+  <data name="Miyazaki" xml:space="preserve"><value>ميازاكي</value></data>
+  <data name="Mollusk shellfish" xml:space="preserve"><value>رخويات</value></data>
+  <data name="More from {0}" xml:space="preserve"><value>المزيد من {0}</value></data>
+  <data name="More in {0}" xml:space="preserve"><value>المزيد في {0}</value></data>
+  <data name="My account" xml:space="preserve"><value>حسابي</value></data>
+  <data name="My cart" xml:space="preserve"><value>سلتي</value></data>
+  <data name="Nagano" xml:space="preserve"><value>ناغانو</value></data>
+  <data name="Nagasaki" xml:space="preserve"><value>ناغاساكي</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Nara" xml:space="preserve"><value>نارا</value></data>
+  <data name="New aisle" xml:space="preserve"><value>ممر جديد</value></data>
+  <data name="New here?" xml:space="preserve"><value>جديد هنا؟</value></data>
+  <data name="New product" xml:space="preserve"><value>منتج جديد</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Niigata" xml:space="preserve"><value>نيغاتا</value></data>
+  <data name="No aisles yet" xml:space="preserve"><value>لا توجد ممرات بعد</value></data>
+  <data name="No products found" xml:space="preserve"><value>لم يتم العثور على منتجات</value></data>
+  <data name="No snacks match these filters. Try another, or browse everything." xml:space="preserve"><value>لا توجد وجبات تطابق هذه التصفية. جرّب غيرها أو تصفح الكل.</value></data>
+  <data name="No snacks match “{0}”. Try a shorter word, or browse everything." xml:space="preserve"><value>لا توجد وجبات تطابق «{0}». جرّب كلمة أقصر أو تصفح الكل.</value></data>
+  <data name="None listed" xml:space="preserve"><value>غير مذكورة</value></data>
+  <data name="Not from one prefecture" xml:space="preserve"><value>ليس من محافظة واحدة</value></data>
+  <data name="Nothing here yet" xml:space="preserve"><value>لا شيء هنا بعد</value></data>
+  <data name="Oita" xml:space="preserve"><value>أويتا</value></data>
+  <data name="Okayama" xml:space="preserve"><value>أوكاياما</value></data>
+  <data name="Okinawa" xml:space="preserve"><value>أوكيناوا</value></data>
+  <data name="Only empty aisles can be deleted." xml:space="preserve"><value>يمكن حذف الممرات الفارغة فقط.</value></data>
+  <data name="Osaka" xml:space="preserve"><value>أوساكا</value></data>
+  <data name="Oyatsu (おやつ) means “snack time”." xml:space="preserve"><value>كلمة أوياتسو (おやつ) تعني «وقت الوجبة الخفيفة».</value></data>
+  <data name="Oyatsu is a demo store built for a portfolio. Here is what it keeps and why." xml:space="preserve"><value>أوياتسو متجر تجريبي ضمن معرض أعمال. إليك ما يحتفظ به ولماذا.</value></data>
+  <data name="PNG or JPG, up to 2 MB." xml:space="preserve"><value>PNG أو JPG، حتى 2 ميغابايت.</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Payments" xml:space="preserve"><value>المدفوعات</value></data>
+  <data name="Peanuts" xml:space="preserve"><value>فول سوداني</value></data>
+  <data name="Personal data" xml:space="preserve"><value>البيانات الشخصية</value></data>
+  <data name="Phone number" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="Photo" xml:space="preserve"><value>الصورة</value></data>
+  <data name="Pick a prefecture or an aisle and add a few snacks to try." xml:space="preserve"><value>اختر محافظة أو ممرًا وأضف بعض الوجبات لتجربتها.</value></data>
+  <data name="Prefecture" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Price" xml:space="preserve"><value>السعر</value></data>
+  <data name="Price (USD)" xml:space="preserve"><value>السعر (دولار أمريكي)</value></data>
+  <data name="Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Products" xml:space="preserve"><value>المنتجات</value></data>
+  <data name="Profile" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="Quantity for {0}" xml:space="preserve"><value>الكمية لـ {0}</value></data>
+  <data name="Regional specialties in Japan are called gotōchi (ご当地). Every snack here names the prefecture it comes from; open one to see what it makes." xml:space="preserve"><value>تُسمّى الأطعمة الإقليمية المميزة في اليابان «غوتوتشي» (ご当地). كل وجبة هنا تذكر المحافظة التي جاءت منها؛ افتح إحداها لترى ما تصنعه.</value></data>
+  <data name="Remember me" xml:space="preserve"><value>تذكرني</value></data>
+  <data name="Remember me?" xml:space="preserve"><value>تذكرني؟</value></data>
+  <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Remove this {0} login from your account" xml:space="preserve"><value>إزالة تسجيل دخول {0} من حسابك</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>إزالة {0}</value></data>
+  <data name="Request ID" xml:space="preserve"><value>معرّف الطلب</value></data>
+  <data name="Resend email confirmation" xml:space="preserve"><value>إعادة إرسال رسالة التأكيد</value></data>
+  <data name="Results for “{0}”" xml:space="preserve"><value>نتائج «{0}»</value></data>
+  <data name="Saga" xml:space="preserve"><value>ساغا</value></data>
+  <data name="Saitama" xml:space="preserve"><value>سايتاما</value></data>
+  <data name="Sakura" xml:space="preserve"><value>ساكورا (وردي)</value></data>
+  <data name="Save changes" xml:space="preserve"><value>حفظ التغييرات</value></data>
+  <data name="Save snacks to your cart and check out later." xml:space="preserve"><value>احفظ الوجبات في سلتك وأكمل الشراء لاحقًا.</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search products" xml:space="preserve"><value>ابحث في المنتجات</value></data>
+  <data name="Search snacks" xml:space="preserve"><value>ابحث عن وجبات خفيفة</value></data>
+  <data name="See all" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="See all snacks" xml:space="preserve"><value>عرض كل الوجبات</value></data>
+  <data name="Sesame" xml:space="preserve"><value>سمسم</value></data>
+  <data name="Shiga" xml:space="preserve"><value>شيغا</value></data>
+  <data name="Shimane" xml:space="preserve"><value>شيماني</value></data>
+  <data name="Shipping" xml:space="preserve"><value>الشحن</value></data>
+  <data name="Shiso" xml:space="preserve"><value>شيسو (بنفسجي)</value></data>
+  <data name="Shizuoka" xml:space="preserve"><value>شيزوكا</value></data>
+  <data name="Shop" xml:space="preserve"><value>تسوّق</value></data>
+  <data name="Shop all" xml:space="preserve"><value>تسوّق الكل</value></data>
+  <data name="Shop by aisle" xml:space="preserve"><value>تسوّق حسب الممر</value></data>
+  <data name="Size" xml:space="preserve"><value>الحجم</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>انتقل إلى المحتوى</value></data>
+  <data name="Snacks from {0}" xml:space="preserve"><value>وجبات من {0}</value></data>
+  <data name="Snacks you add to your cart are saved to your account so they are still there next time you log in." xml:space="preserve"><value>تُحفظ الوجبات التي تضيفها إلى سلتك في حسابك لتجدها عند تسجيل الدخول مرة أخرى.</value></data>
+  <data name="Something went wrong" xml:space="preserve"><value>حدث خطأ ما</value></data>
+  <data name="Sora" xml:space="preserve"><value>سورا (أزرق)</value></data>
+  <data name="Soy" xml:space="preserve"><value>صويا</value></data>
+  <data name="Store" xml:space="preserve"><value>المتجر</value></data>
+  <data name="Store admin" xml:space="preserve"><value>إدارة المتجر</value></data>
+  <data name="Subtotal" xml:space="preserve"><value>المجموع الفرعي</value></data>
+  <data name="Summary" xml:space="preserve"><value>الملخص</value></data>
+  <data name="Sweets &amp; Chocolates" xml:space="preserve"><value>حلويات وشوكولاتة</value></data>
+  <data name="Switch to dark theme" xml:space="preserve"><value>التبديل إلى الوضع الداكن</value></data>
+  <data name="Switch to light theme" xml:space="preserve"><value>التبديل إلى الوضع الفاتح</value></data>
+  <data name="Taste Japan one prefecture at a time" xml:space="preserve"><value>تذوّق اليابان محافظةً تلو الأخرى</value></data>
+  <data name="Tea &amp; Coffee" xml:space="preserve"><value>شاي وقهوة</value></data>
+  <data name="The external login was added." xml:space="preserve"><value>تمت إضافة تسجيل الدخول الخارجي.</value></data>
+  <data name="The external login was not added. External logins can only be associated with one account." xml:space="preserve"><value>لم تتم إضافة تسجيل الدخول الخارجي. يمكن ربط تسجيل الدخول الخارجي بحساب واحد فقط.</value></data>
+  <data name="The external login was not removed." xml:space="preserve"><value>لم تتم إزالة تسجيل الدخول الخارجي.</value></data>
+  <data name="The external login was removed." xml:space="preserve"><value>تمت إزالة تسجيل الدخول الخارجي.</value></data>
+  <data name="The password and confirmation password do not match." xml:space="preserve"><value>كلمة المرور وتأكيدها غير متطابقين.</value></data>
+  <data name="The {0} field is not a valid email address." xml:space="preserve"><value>حقل {0} ليس بريدًا إلكترونيًا صالحًا.</value></data>
+  <data name="The {0} field is not a valid phone number." xml:space="preserve"><value>حقل {0} ليس رقم هاتف صالحًا.</value></data>
+  <data name="The {0} field is required." xml:space="preserve"><value>حقل {0} مطلوب.</value></data>
+  <data name="The {0} must be at least {2} and at max {1} characters long." xml:space="preserve"><value>يجب أن يكون {0} بين {2} و{1} حرفًا.</value></data>
+  <data name="The {0} must be at most {1} characters long." xml:space="preserve"><value>يجب ألا يزيد {0} عن {1} حرفًا.</value></data>
+  <data name="The {0} must be between {1} and {2}." xml:space="preserve"><value>يجب أن يكون {0} بين {1} و{2}.</value></data>
+  <data name="This aisle is staff only" xml:space="preserve"><value>هذا الممر للموظفين فقط</value></data>
+  <data name="This demo has no email sender set up, so here is the link that would have been emailed to you." xml:space="preserve"><value>لا يحتوي هذا العرض التجريبي على خدمة بريد، لذا إليك الرابط الذي كان سيُرسل إليك.</value></data>
+  <data name="This permanently deletes your account and your cart. It can't be undone." xml:space="preserve"><value>سيؤدي هذا إلى حذف حسابك وسلتك نهائيًا. لا يمكن التراجع عن ذلك.</value></data>
+  <data name="This shelf is empty" xml:space="preserve"><value>هذا الرف فارغ</value></data>
+  <data name="Tochigi" xml:space="preserve"><value>توتشيغي</value></data>
+  <data name="Tokushima" xml:space="preserve"><value>توكوشيما</value></data>
+  <data name="Tokyo" xml:space="preserve"><value>طوكيو</value></data>
+  <data name="Tottori" xml:space="preserve"><value>توتوري</value></data>
+  <data name="Toyama" xml:space="preserve"><value>توياما</value></data>
+  <data name="Tree nuts" xml:space="preserve"><value>مكسرات</value></data>
+  <data name="Try again" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Try another search, or add a new product." xml:space="preserve"><value>جرّب بحثًا آخر أو أضف منتجًا جديدًا.</value></data>
+  <data name="Two-factor authentication" xml:space="preserve"><value>المصادقة الثنائية</value></data>
+  <data name="Ume" xml:space="preserve"><value>أومي (قرمزي)</value></data>
+  <data name="Unexpected error when trying to set first name." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ الاسم.</value></data>
+  <data name="Unexpected error when trying to set gender." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ الجنس.</value></data>
+  <data name="Unexpected error when trying to set phone number." xml:space="preserve"><value>حدث خطأ غير متوقع أثناء حفظ رقم الهاتف.</value></data>
+  <data name="Use a PNG or JPG image up to {0} MB." xml:space="preserve"><value>استخدم صورة PNG أو JPG حتى {0} ميغابايت.</value></data>
+  <data name="Vegan" xml:space="preserve"><value>نباتي صرف</value></data>
+  <data name="Vegan and gluten-free picks" xml:space="preserve"><value>اختيارات نباتية وخالية من الغلوتين</value></data>
+  <data name="Vegetarian" xml:space="preserve"><value>نباتي</value></data>
+  <data name="Wakayama" xml:space="preserve"><value>واكاياما</value></data>
+  <data name="We couldn't find that page. It may have moved, or the link is wrong." xml:space="preserve"><value>لم نعثر على هذه الصفحة. ربما نُقلت أو أن الرابط غير صحيح.</value></data>
+  <data name="We couldn't finish that request. Try again in a moment, or head back to the shop." xml:space="preserve"><value>لم نتمكن من إكمال الطلب. حاول مجددًا بعد قليل أو عد إلى المتجر.</value></data>
+  <data name="We sent you an email. Open the link inside to confirm your account." xml:space="preserve"><value>أرسلنا إليك رسالة. افتح الرابط بداخلها لتأكيد حسابك.</value></data>
+  <data name="We use a sign-in cookie, a cookie that remembers your language, and your browser's local storage to remember light or dark theme. There are no ads or tracking cookies." xml:space="preserve"><value>نستخدم ملف تعريف لتسجيل الدخول، وآخر لتذكّر لغتك، والتخزين المحلي في متصفحك لتذكّر الوضع الفاتح أو الداكن. لا توجد إعلانات ولا ملفات تتبع.</value></data>
+  <data name="Welcome back" xml:space="preserve"><value>مرحبًا بعودتك</value></data>
+  <data name="Wheat" xml:space="preserve"><value>قمح</value></data>
+  <data name="When you create an account we store your name, email, birth date, gender and, if you add it, your phone number. They are only used to sign you in and show your profile." xml:space="preserve"><value>عند إنشاء حساب نحفظ اسمك وبريدك الإلكتروني وتاريخ ميلادك وجنسك، ورقم هاتفك إن أضفته. تُستخدم فقط لتسجيل دخولك وعرض ملفك الشخصي.</value></data>
+  <data name="Yamagata" xml:space="preserve"><value>ياماغاتا</value></data>
+  <data name="Yamaguchi" xml:space="preserve"><value>ياماغوتشي</value></data>
+  <data name="Yamanashi" xml:space="preserve"><value>ياماناشي</value></data>
+  <data name="You can download or delete your data at any time from your account's Personal data page." xml:space="preserve"><value>يمكنك تنزيل بياناتك أو حذفها في أي وقت من صفحة البيانات الشخصية في حسابك.</value></data>
+  <data name="You need a store admin account to open this page." xml:space="preserve"><value>تحتاج إلى حساب مدير المتجر لفتح هذه الصفحة.</value></data>
+  <data name="You signed in with {0}. Enter an email for this store to finish creating your account." xml:space="preserve"><value>سجّلت الدخول باستخدام {0}. أدخل بريدًا إلكترونيًا لهذا المتجر لإكمال إنشاء حسابك.</value></data>
+  <data name="Your account" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Your account holds personal data you gave us. You can download it, or delete it along with your account." xml:space="preserve"><value>يحتوي حسابك على بيانات شخصية قدمتها لنا. يمكنك تنزيلها أو حذفها مع حسابك.</value></data>
+  <data name="Your cart" xml:space="preserve"><value>سلتك</value></data>
+  <data name="Your cart is empty" xml:space="preserve"><value>سلتك فارغة</value></data>
+  <data name="Your data" xml:space="preserve"><value>بياناتك</value></data>
+  <data name="Your profile has been updated" xml:space="preserve"><value>تم تحديث ملفك الشخصي</value></data>
+  <data name="each" xml:space="preserve"><value>للقطعة</value></data>
+  <data name="or" xml:space="preserve"><value>أو</value></data>
+  <data name="where they’re from" xml:space="preserve"><value>مكان صنعها</value></data>
+  <data name="{0} snacks" xml:space="preserve"><value>وجبات {0}</value></data>
+  <data name="“{0}” still has products. Move or delete them first." xml:space="preserve"><value>لا يزال «{0}» يحتوي على منتجات. انقلها أو احذفها أولًا.</value></data>
+  <data name="“{0}” was added." xml:space="preserve"><value>تمت إضافة «{0}».</value></data>
+  <data name="“{0}” was deleted." xml:space="preserve"><value>تم حذف «{0}».</value></data>
+  <data name="“{0}” was saved." xml:space="preserve"><value>تم حفظ «{0}».</value></data>
+  <data name="Proceed to checkout" xml:space="preserve"><value>المتابعة إلى الدفع</value></data>
+  <data name="Delivery address" xml:space="preserve"><value>عنوان التوصيل</value></data>
+  <data name="Review your items and provide your delivery details." xml:space="preserve"><value>راجع عناصرك وقدم تفاصيل التوصيل.</value></data>
+  <data name="Street address" xml:space="preserve"><value>عنوان الشارع</value></data>
+  <data name="City" xml:space="preserve"><value>المدينة</value></data>
+  <data name="Postal code" xml:space="preserve"><value>الرمز البريدي</value></data>
+  <data name="Prefecture / Region" xml:space="preserve"><value>المحافظة / المنطقة</value></data>
+  <data name="Delivery notes" xml:space="preserve"><value>ملاحظات التوصيل</value></data>
+  <data name="Order summary" xml:space="preserve"><value>ملخص الطلب</value></data>
+  <data name="Place order" xml:space="preserve"><value>تأكيد الطلب</value></data>
+  <data name="Back to cart" xml:space="preserve"><value>العودة إلى السلة</value></data>
+  <data name="Order Confirmed" xml:space="preserve"><value>تم تأكيد الطلب</value></data>
+  <data name="Thank you for your order!" xml:space="preserve"><value>شكرًا لطلبك!</value></data>
+  <data name="Your order has been placed successfully. A confirmation email has been dispatched." xml:space="preserve"><value>تم تقديم طلبك بنجاح. تم إرسال بريد إلكتروني للتأكيد.</value></data>
+  <data name="Order reference" xml:space="preserve"><value>مرجع الطلب</value></data>
+  <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Items ordered" xml:space="preserve"><value>العناصر المطلوبة</value></data>
+  <data name="Total paid" xml:space="preserve"><value>المجموع المدفوع</value></data>
+  <data name="View my orders" xml:space="preserve"><value>عرض طلباتي</value></data>
+  <data name="Continue shopping" xml:space="preserve"><value>متابعة التسوق</value></data>
+  <data name="My orders" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Review your past purchases and track order status." xml:space="preserve"><value>راجع مشترياتك السابقة وتتبع حالة الطلبات.</value></data>
+  <data name="You have no orders yet" xml:space="preserve"><value>ليس لديك أي طلبات بعد</value></data>
+  <data name="Explore our Japanese snack aisles and place your first order." xml:space="preserve"><value>استكشف ممرات الوجبات الخفيفة اليابانية وقدم طلبك الأول.</value></data>
+  <data name="Browse snacks" xml:space="preserve"><value>تصفح الوجبات الخفيفة</value></data>
+  <data name="Order #" xml:space="preserve"><value>الطلب رقم </value></data>
+  <data name="View details" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Unit price" xml:space="preserve"><value>سعر الوحدة</value></data>
+  <data name="Quantity" xml:space="preserve"><value>الكمية</value></data>
+  <data name="Line total" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Back to my orders" xml:space="preserve"><value>العودة إلى طلباتي</value></data>
+  <data name="Manage orders" xml:space="preserve"><value>إدارة الطلبات</value></data>
+  <data name="Review store purchases, update shipping progress, and track order fulfillment." xml:space="preserve"><value>مراجعة مشتريات المتجر وتحديث مسار الشحن وتتبع تنفيذ الطلبات.</value></data>
+  <data name="Orders" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Customer" xml:space="preserve"><value>العميل</value></data>
+  <data name="Change status" xml:space="preserve"><value>تغيير الحالة</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Your cart is empty. Add a few snacks before checkout." xml:space="preserve"><value>سلتك فارغة. أضف بعض الوجبات الخفيفة قبل المتابعة للدفع.</value></data>
+  <data name="Your order #{0} was placed successfully!" xml:space="preserve"><value>تم تقديم طلبك رقم {0} بنجاح!</value></data>
+  <data name="Order #{0} status updated to {1}." xml:space="preserve"><value>تم تحديث حالة الطلب رقم {0} إلى {1}.</value></data>
+  <data name="Failed to update order status." xml:space="preserve"><value>فشل تحديث حالة الطلب.</value></data>
+  <data name="Waiting" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Confirming" xml:space="preserve"><value>قيد التأكيد</value></data>
+  <data name="Delivered" xml:space="preserve"><value>تم التوصيل</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Free (Demo)" xml:space="preserve"><value>مجاني (تجريبي)</value></data>
+  <data name="This is a portfolio demo. No real charge will be made." xml:space="preserve"><value>هذا عرض تجريبي ضمن معرض أعمال. لن يتم خصم أي مبالغ حقيقية.</value></data>
+  <data name="Product could not be added to cart." xml:space="preserve"><value>تعذر إضافة المنتج إلى السلة.</value></data>
+  <data name="Cart updated." xml:space="preserve"><value>تم تحديث السلة.</value></data>
+  <data name="Item removed from cart." xml:space="preserve"><value>تمت إزالة العنصر من السلة.</value></data>
+  <data name="Sort by" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="Sort: Featured" xml:space="preserve"><value>الترتيب: المميز</value></data>
+  <data name="Price: Low to High" xml:space="preserve"><value>السعر: من الأقل للأعلى</value></data>
+  <data name="Price: High to Low" xml:space="preserve"><value>السعر: من الأعلى للأقل</value></data>
+  <data name="Name: A to Z" xml:space="preserve"><value>الاسم: أ إلى ي</value></data>
+  <data name="Newest Arrivals" xml:space="preserve"><value>وصل حديثاً</value></data>
+  <data name="Out of stock" xml:space="preserve"><value>نفد من المخزون</value></data>
+  <data name="{0} is out of stock" xml:space="preserve"><value>{0} غير متوفر في المخزون</value></data>
+  <data name="In stock" xml:space="preserve"><value>متوفر في المخزون</value></data>
+  <data name="Only {0} left in stock" xml:space="preserve"><value>بقي {0} فقط في المخزون</value></data>
+  <data name="Stock" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Stock quantity" xml:space="preserve"><value>كمية المخزون</value></data>
+  <data name="Gallery photos" xml:space="preserve"><value>صور المعرض</value></data>
+  <data name="Optional extra photos shown in the product gallery." xml:space="preserve"><value>صور إضافية اختيارية تُعرض في معرض المنتج.</value></data>
+  <data name="Product photos" xml:space="preserve"><value>صور المنتج</value></data>
+  <data name="Photo {0}" xml:space="preserve"><value>صورة {0}</value></data>
+  <data name="“{0}” does not have enough stock available ({1} left)." xml:space="preserve"><value>لا توجد كمية كافية من «{0}» في المخزون (متبقي {1}).</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="Store overview" xml:space="preserve"><value>نظرة عامة على المتجر</value></data>
+  <data name="Sales performance, order fulfillment, top snacks, and inventory health." xml:space="preserve"><value>أداء المبيعات وتنفيذ الطلبات وأفضل الوجبات الخفيفة وحالة المخزون.</value></data>
+  <data name="Store metrics" xml:space="preserve"><value>مؤشرات المتجر</value></data>
+  <data name="Net sales" xml:space="preserve"><value>صافي المبيعات</value></data>
+  <data name="Excluding cancelled orders" xml:space="preserve"><value>باستثناء الطلبات الملغاة</value></data>
+  <data name="Total orders" xml:space="preserve"><value>إجمالي الطلبات</value></data>
+  <data name="Inventory health" xml:space="preserve"><value>حالة المخزون</value></data>
+  <data name="{0} low stock · {1} out of stock" xml:space="preserve"><value>{0} مخزون منخفض · {1} نفد من المخزون</value></data>
+  <data name="Top-selling snacks" xml:space="preserve"><value>الوجبات الخفيفة الأكثر مبيعاً</value></data>
+  <data name="All products" xml:space="preserve"><value>جميع المنتجات</value></data>
+  <data name="No sales recorded yet." xml:space="preserve"><value>لم تُسجل أي مبيعات بعد.</value></data>
+  <data name="Sold" xml:space="preserve"><value>المباع</value></data>
+  <data name="Revenue" xml:space="preserve"><value>الإيرادات</value></data>
+  <data name="Restock alerts" xml:space="preserve"><value>تنبيهات إعادة التخزين</value></data>
+  <data name="Manage stock" xml:space="preserve"><value>إدارة المخزون</value></data>
+  <data name="All products are well stocked." xml:space="preserve"><value>جميع المنتجات متوفرة بكميات كافية.</value></data>
+  <data name="Recent orders" xml:space="preserve"><value>أحدث الطلبات</value></data>
+  <data name="No orders placed yet." xml:space="preserve"><value>لم يتم تقديم أي طلبات بعد.</value></data>
+  <data name="Demo shopper account" xml:space="preserve"><value>حساب المتسوق التجريبي</value></data>
+</root>

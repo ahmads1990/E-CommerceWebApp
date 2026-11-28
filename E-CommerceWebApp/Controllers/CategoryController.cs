@@ -1,25 +1,35 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using E_CommerceWebApp.Models;
+using E_CommerceWebApp.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace E_CommerceWebApp.Controllers
 {
+    [Authorize(Policy = CustomPolicies.canAccessAdmin)]
     public class CategoryController : Controller
     {
-        private readonly ICategoryRepo _categoryRepo;
-        public CategoryController(ICategoryRepo categoryRepo)
+        private readonly ICategoryService _categoryService;
+        private readonly IStringLocalizer<SharedResource> _localizer;
+
+        public CategoryController(ICategoryService categoryService, IStringLocalizer<SharedResource> localizer)
         {
-            _categoryRepo = categoryRepo;
+            _categoryService = categoryService;
+            _localizer = localizer;
         }
+
         // GET: CategoryController
         public async Task<ActionResult> Index()
         {
-            var data = await _categoryRepo.GetAllCategoriesAsync();
+            var data = await _categoryService.GetAllCategoriesAsync();
+            ViewData["ProductCounts"] = await _categoryService.GetProductCountPerCategoryAsync();
             return View(data);
         }
 
         // GET: CategoryController/Create
         public ActionResult Create()
         {
-            return View();
+            return View("Form", new Category());
         }
 
         // POST: CategoryController/Create
@@ -27,53 +37,71 @@ namespace E_CommerceWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(Category category)
         {
-            try
-            {
-                if (await _categoryRepo.GetCategoryWithNameAsync(category.CategoryName) != null)
-                    return View(category);
+            ModelState.Remove(nameof(Category.Products));
+            if (!ModelState.IsValid)
+                return View("Form", category);
 
-                await _categoryRepo.AddNewCategoryAsync(category);
-                // return to index
-                return RedirectToAction(nameof(Index));
-            }
-            catch
+            var result = await _categoryService.CreateCategoryAsync(category);
+            if (!result.Success)
             {
-                return View();
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid category data");
+                return View("Form", category);
             }
+
+            TempData["Notice"] = _localizer["“{0}” was added.", result.Category!.CategoryName].Value;
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: CategoryController/Update/5
         public async Task<ActionResult> Update(int id)
         {
-            var product = await _categoryRepo.GetCategoryWithIDAsync(id);
-            if (product == null)
+            var category = await _categoryService.GetCategoryByIdAsync(id);
+            if (category == null)
             {
                 return NotFound();
             }
-            return View(product);
+            return View("Form", category);
         }
 
         // POST: CategoryController/Update/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Update(int id, Category category)
+        public async Task<ActionResult> Update(int id, Category form)
         {
-            try
-            {
-                await _categoryRepo.UpdateCategoryAsync(category);
-            }
-            catch (Exception)
-            {
+            ModelState.Remove(nameof(Category.Products));
+            if (!ModelState.IsValid)
+                return View("Form", form);
 
-                throw;
+            var result = await _categoryService.UpdateCategoryAsync(id, form);
+            if (!result.Success)
+            {
+                if (result.ErrorMessage == "Category not found")
+                    return NotFound();
+
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid category data");
+                return View("Form", form);
             }
+
+            TempData["Notice"] = _localizer["“{0}” was saved.", result.Category!.CategoryName].Value;
             return RedirectToAction(nameof(Index));
         }
 
-        // Get: CategoryController/Delete/5
+        // POST: CategoryController/Delete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
         {
-            await _categoryRepo.DeleteCategoryAsync(id);
+            var result = await _categoryService.DeleteCategoryAsync(id);
+            if (!result.Success)
+            {
+                if (result.ErrorMessage == "Category not found")
+                    return NotFound();
+
+                TempData["Error"] = result.ErrorMessage;
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["Notice"] = _localizer["“{0}” was deleted.", result.Category!.CategoryName].Value;
             return RedirectToAction(nameof(Index));
         }
     }

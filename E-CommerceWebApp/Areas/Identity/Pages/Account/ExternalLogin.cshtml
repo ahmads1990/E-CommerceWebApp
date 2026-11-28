@@ -1,31 +1,24 @@
 ﻿@page
 @model ExternalLoginModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = L["Create an account"].Value;
 }
 
-<h1>@ViewData["Title"]</h1>
-<h2 id="external-login-title">Associate your @Model.ProviderDisplayName account.</h2>
-<hr />
+<div class="wrap auth auth--single">
+    <section class="auth__card" aria-labelledby="external-login-title">
+        <h1 class="auth__title" id="external-login-title">@L["Link your {0} account", Model.ProviderDisplayName]</h1>
+        <p class="auth__lede" id="external-login-description">@L["You signed in with {0}. Enter an email for this store to finish creating your account.", Model.ProviderDisplayName]</p>
 
-<p id="external-login-description" class="text-info">
-    You've successfully authenticated with <strong>@Model.ProviderDisplayName</strong>.
-    Please enter an email address for this site below and click the Register button to finish
-    logging in.
-</p>
-
-<div class="row">
-    <div class="col-md-4">
-        <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-floating">
-                <input asp-for="Input.Email" class="form-control" autocomplete="email" />
-                <label asp-for="Input.Email" class="form-label"></label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+        <form class="form" asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="form__errors" role="alert"></div>
+            <div class="field">
+                <label class="field__label" asp-for="Input.Email">@L["Email"]</label>
+                <input class="input" asp-for="Input.Email" autocomplete="email" dir="ltr" />
+                <span class="field__error" asp-validation-for="Input.Email"></span>
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+            <button type="submit" class="btn-oy form__submit">@L["Create account"]</button>
         </form>
-    </div>
+    </section>
 </div>
 
 @section Scripts {

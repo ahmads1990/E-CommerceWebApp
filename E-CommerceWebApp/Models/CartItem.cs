@@ -1,4 +1,4 @@
-﻿namespace E_CommerceWebApp.Models
+namespace E_CommerceWebApp.Models
 {
     public class CartItem
     {
@@ -15,6 +15,6 @@
         public int ProductID { get; set; }
         public Product Product { get; set; }
         public int Amount { get; set; }
-        public float SinglePrice { get; set; }
+        public decimal SinglePrice { get; set; }
     }
 }

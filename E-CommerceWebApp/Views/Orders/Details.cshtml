@@ -1,0 +1,99 @@
+@model E_CommerceWebApp.Models.Order
+@{
+    ViewData["Title"] = $"{L["Order #"].Value}{Model.OrderId}";
+    var items = Model.OrderItems?.ToList() ?? new List<OrderItem>();
+    decimal total = items.Sum(i => i.SinglePrice * i.Amount);
+}
+
+<div class="wrap">
+    <nav class="crumbs" aria-label="@L["Breadcrumb"]">
+        <a asp-action="Index">@L["My orders"]</a>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" dir="ltr">#@Model.OrderId</span>
+    </nav>
+
+    <header class="page-head page-head--tight page-head--row">
+        <div>
+            <h1 class="page-head__title" dir="ltr">@L["Order #"]@Model.OrderId</h1>
+            <p class="page-head__lede" dir="ltr">
+                @L["Placed on"] @Model.TimeCreated.ToString("yyyy-MM-dd HH:mm")
+            </p>
+        </div>
+        <div>
+            <span class="order-badge order-badge--@Model.OrderStatus.ToString().ToLowerInvariant()" style="font-size: var(--step-0); padding: var(--s2) var(--s4);">
+                <span class="dot" style="--hue: var(--accent);"></span>
+                @L[Model.OrderStatus.ToString()]
+            </span>
+        </div>
+    </header>
+
+    <partial name="_AdminNoticePartial" />
+
+    <div class="cart" style="margin-block-start: var(--s5);">
+        <div>
+            <div class="table-wrap">
+                <table class="table-oy">
+                    <thead>
+                        <tr>
+                            <th class="table-oy__thumb"></th>
+                            <th>@L["Product"]</th>
+                            <th class="num">@L["Unit price"]</th>
+                            <th class="num">@L["Quantity"]</th>
+                            <th class="num">@L["Line total"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in items)
+                        {
+                            var product = item.Product;
+                            var lineTotal = item.SinglePrice * item.Amount;
+                            <tr>
+                                <td class="table-oy__thumb">
+                                    @if (product?.ProductImageID != null)
+                                    {
+                                        <img src="@Url.Action("Image", "Products", new { id = product.ProductID })" alt="" width="56" height="56" style="border-radius: 8px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="table-oy__nothumb"><i class="bi bi-image" aria-hidden="true"></i></div>
+                                    }
+                                </td>
+                                <td class="table-oy__main">
+                                    @if (product != null)
+                                    {
+                                        <a asp-controller="Products" asp-action="Details" asp-route-productID="@product.ProductID">@product.ProductName</a>
+                                    }
+                                    else
+                                    {
+                                        <span>Product #@item.ProductID</span>
+                                    }
+                                </td>
+                                <td class="num" dir="ltr">$@item.SinglePrice.ToString("0.00")</td>
+                                <td class="num">@item.Amount</td>
+                                <td class="num" dir="ltr" style="font-weight: 700;">$@lineTotal.ToString("0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="summary" aria-labelledby="order-summary-title">
+            <h2 class="summary__title" id="order-summary-title">@L["Order summary"]</h2>
+            <dl class="summary__rows">
+                <div><dt>@L["Items"]</dt><dd>@items.Sum(i => i.Amount)</dd></div>
+                <div><dt>@L["Subtotal"]</dt><dd dir="ltr">$@total.ToString("0.00")</dd></div>
+                <div><dt>@L["Shipping"]</dt><dd>@L["Free (Demo)"]</dd></div>
+                <div style="font-weight: 700; font-size: var(--step-1); border-block-start: 1px solid var(--line); padding-block-start: var(--s2);">
+                    <dt>@L["Total"]</dt>
+                    <dd dir="ltr">$@total.ToString("0.00")</dd>
+                </div>
+            </dl>
+
+            <a class="btn-oy" asp-action="Index" style="width: 100%; justify-content: center; margin-block-start: var(--s4);">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                @L["Back to my orders"]
+            </a>
+        </aside>
+    </div>
+</div>

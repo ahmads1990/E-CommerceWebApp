@@ -1,50 +1,38 @@
-﻿<!-- _ProductPartial.cshtml -->
+@* Product card: photo, name, prefecture + diet in plain text, price and add button in the aisle's hue *@
 @model Product
 @{
-    var imageWidth = 100;
-    var imageHeight = "auto";
+    var prefecture = Model.Prefecture;
+    var diets = Model.Diets.OrderBy(d => d.DietID).Select(d => d.Name).ToList();
+    var hue = ViewData["Hue"] as string ?? "hue-" + (Model.Category?.Color ?? "ume");
 }
-<div class="col-lg-3 col-md-6 col-sm-6 d-flex">
-    <div class="card w-100 my-2 shadow-2-strong">
-        <!-- Sale badge-->
-        <div class="badge bg-dark text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Sale</div>
-        <!-- Product image-->
-        @if (Model.ProductImage == null)
+<article class="product @hue" aria-labelledby="product-@Model.ProductID">
+    <a class="product__photo @(Model.ProductImageID == null ? "product__photo--empty" : "")"
+       asp-area="" asp-controller="Products" asp-action="Details" asp-route-productID="@Model.ProductID" tabindex="-1" aria-hidden="true">
+        @if (Model.ProductImageID != null)
         {
-            <!-- Null from database send a dummy one-->
-            <img width="@(imageWidth)px" height="@(imageHeight)px" object-fit="cover"
-                class="card-img-top" src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg" 
-                alt="Image for Product @(Model.ProductName)"
-                style="aspect-ratio: 1 / 1" />
+            <img src="@Url.Action("Image", "Products", new { area = "", id = Model.ProductID })" alt="" loading="lazy" decoding="async" width="400" height="400" />
         }
         else
         {
-            <img width="@(imageWidth)px" height="@(imageHeight)px" object-fit="cover"
-                 class="card-img-top" src="data:image/*;base64,@(Convert.ToBase64String(Model.ProductImage.ImageData))" 
-                 alt="Image for Product @(Model.ProductName)"
-                 style="aspect-ratio: 1 / 1" />
+            <i class="bi bi-image" aria-hidden="true"></i>
         }
-        <!-- Product details-->
-        <div class="card-body p-4 d-flex flex-column">
-            <div class="text-center card-text">
-                <!-- Product name-->
-                <h5 class="card-title fw-bold">@Model.ProductName</h5>
-                <!-- Product description-->
-                @*<h5>@Model.Description</h5>*@
-                <!-- Product price-->
-                <p class="card-text fw-bold">$@Model.Price</p>
-            </div>
-        </div>
-        <!-- Product actions-->
-        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
-            <button id="myButton@(Model.ProductID)"
-                    asp-controller="Cart" asp-action="UpdateCartItem" asp-route-id="@Model.ProductID"
-                    class="buttonAddToCart btn btn-outline-dark mt-auto " type="submit">
-                Add to Cart
-            </button>
-            <button class=" btn btn-danger">
-                    <i class="bi bi-heart-fill"></i>
-            </button>
-        </div>
+    </a>
+    <a class="product__name" id="product-@Model.ProductID" lang="en" dir="auto" asp-area="" asp-controller="Products" asp-action="Details" asp-route-productID="@Model.ProductID">@Model.ProductName</a>
+    @if (prefecture != null || diets.Count > 0)
+    {
+        <p class="product__facts">
+            @if (prefecture != null)
+            {
+                <span><span class="product__kanji" lang="ja" dir="ltr">@prefecture.Kanji</span>@L[prefecture.Name]</span>
+            }
+            @foreach (var diet in diets.Where(d => d != "Vegetarian" || !diets.Contains("Vegan")))
+            {
+                <span>@L[diet]</span>
+            }
+        </p>
+    }
+    <div class="product__buy">
+        <p class="price" dir="ltr">$@Model.Price.ToString("0.00")</p>
+        <partial name="_AddToCartPartial" model="Model" />
     </div>
-</div>
+</article>

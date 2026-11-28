@@ -1,18 +1,21 @@
-﻿namespace E_CommerceWebApp.Services.Repositories.Interfaces
+using E_CommerceWebApp.Models;
+
+namespace E_CommerceWebApp.Services.Repositories.Interfaces
 {
     public interface ICartRepo
     {
         // Cart
-        public Cart GetUserCart(string userID);
-        public Cart CreateUserCart(string userID);
-        public Cart GetCompleteUserCart(int cartId);
-        public bool ClearCartItems(int cartId);
+        Task<Cart?> GetUserCartAsync(string userID);
+        Task<Cart> CreateUserCartAsync(string userID);
+        Task<Cart?> GetCompleteUserCartAsync(int cartId);
+        Task<bool> ClearCartItemsAsync(int cartId);
+
         // CartItems
-        public IEnumerable<CartItem> GetAllCartItems(int cartId);
-        public CartItem GetCartItemByID(int itemId);
-        public void AddOrUpdateCartItem(int cartId, int productID);
-        // extra function used
-        public void UpdateCartItemAmount(int cartItemID, int amount);
-        public void RemoveCartItem(int cartItemID);
+        Task<IEnumerable<CartItem>> GetAllCartItemsAsync(int cartId);
+        Task<int> GetCartItemCountAsync(int cartId);
+        Task<CartItem?> GetCartItemByIDAsync(int itemId);
+        Task AddOrUpdateCartItemAsync(int cartId, int productID);
+        Task<bool> UpdateCartItemAmountAsync(int cartItemID, int amount);
+        Task<bool> RemoveCartItemAsync(int cartItemID);
     }
 }

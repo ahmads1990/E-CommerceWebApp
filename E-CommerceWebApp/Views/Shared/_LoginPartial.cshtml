@@ -1,28 +1,43 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using E_CommerceWebApp.Models
 
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a id="manage" class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @UserManager.GetUserAsync(User).Result.FirstName!</a>
-    </li>
-    <li class="nav-item">
-        <form id="logoutForm" class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button id="logout" type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
+    var user = await UserManager.GetUserAsync(User);
+    bool isAdmin = !string.IsNullOrEmpty(User.FindFirst(CustomClaims.IsAdmin)?.Value);
+
+    <details class="account-menu">
+        <summary class="tool" aria-label="@L["Account menu"]">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="tool__label">@(user?.FirstName ?? L["Account"].Value)</span>
+        </summary>
+        <div class="account-menu__panel">
+            <a asp-area="Identity" asp-page="/Account/Manage/Index">@L["My account"]</a>
+            <a asp-area="" asp-controller="Orders" asp-action="Index">@L["My orders"]</a>
+            <a asp-area="" asp-controller="Cart" asp-action="Index">@L["My cart"]</a>
+            @if (isAdmin)
+            {
+                <hr />
+                <p class="account-menu__title">@L["Store admin"]</p>
+                <a asp-area="" asp-controller="Admin" asp-action="Index">@L["Dashboard"]</a>
+                <a asp-area="" asp-controller="Orders" asp-action="Admin">@L["Manage orders"]</a>
+                <a asp-area="" asp-controller="Products" asp-action="Index">@L["Manage products"]</a>
+                <a asp-area="" asp-controller="Category" asp-action="Index">@L["Manage categories"]</a>
+            }
+            <hr />
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                <button type="submit">@L["Log out"]</button>
+            </form>
+        </div>
+    </details>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" id="register" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" id="login" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
+    <a class="tool" asp-area="Identity" asp-page="/Account/Login">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <span class="tool__label">@L["Log in"]</span>
+    </a>
 }
-</ul>

@@ -1,269 +1,124 @@
-﻿@model E_CommerceWebApp.ViewModel.HomeViewModel
+@model E_CommerceWebApp.ViewModel.HomeViewModel
+@using System.Text.Encodings.Web
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = L["Japanese snacks"].Value;
+    var featured = Model.Featured;
+    var featuredDiets = featured?.Diets.OrderBy(d => d.DietID).Select(d => d.Name).ToList() ?? new();
+    // the prefecture box cycles through the compartment hues
+    string[] prefectureHues = { "beni", "matcha", "shiso", "sora", "sakura", "kinako", "ume" };
+    var headlinePhrase = $"<strong>{HtmlEncoder.Default.Encode(L["where they’re from"])}</strong>";
 }
 
-<div class="text-center">
-    <!-- Main Banner -->
-    <div class="bg-dark text-white m-1 py-5">
-        <div class="container py-5">
-            <h1>
-                Best products & <br />
-                brands in our store
-            </h1>
-            <p>Trendy Products, Factory Prices, Excellent Service</p>
-            <button type="button" class="btn btn-outline-light">
-                Learn more
-            </button>
-            <button type="button"
-                    class="btn btn-light shadow-0 text-primary pt-2 border border-white">
-                <span class="pt-1 text-dark mx-3">Purchase now</span>
-            </button>
-        </div>
-    </div>
-    <!--  Main Banner -->
-    <!-- Section -->
-    <section class="py-5">
-        <div class="container px-4 px-lg-5 ">
-            <header class="mb-4">
-                <h3>New products</h3>
-            </header>
-            <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
-                @foreach (var product in Model.Products)
+<div class="wrap">
+    <section class="opening" aria-labelledby="opening-title">
+        <h1 class="opening__title" id="opening-title">@Html.Raw(string.Format(HtmlEncoder.Default.Encode(L["Japanese snacks, sorted by {0}."]), headlinePhrase))</h1>
+        <form class="search opening__find" role="search" method="get" asp-controller="Products" asp-action="DisplayProducts">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="find-q">@L["Search snacks"]</label>
+            <input id="find-q" type="search" name="searchQuery" placeholder="@L["Matcha, senbei, yuzu…"]" autocomplete="off" />
+            <button type="submit">@L["Search"]</button>
+        </form>
+    </section>
+
+    @* the bento: one featured snack (always shiso, so it never touches a same-hue aisle) + one compartment per aisle, diet and the prefecture box *@
+    <section class="bento" aria-label="@L["Shop by aisle"]">
+        @if (featured != null)
+        {
+            <article class="cell cell--feature hue-shiso" aria-labelledby="feature-name">
+                <a class="feature__photo" asp-controller="Products" asp-action="Details" asp-route-productID="@featured.ProductID" tabindex="-1" aria-hidden="true">
+                    <img src="@Url.Action("Image", "Products", new { id = featured.ProductID })" alt="" width="800" height="800" fetchpriority="high" />
+                </a>
+                <div class="feature__body">
+                    <a class="feature__name" id="feature-name" lang="en" dir="auto" asp-controller="Products" asp-action="Details" asp-route-productID="@featured.ProductID">@featured.ProductName</a>
+                    <p class="feature__facts">
+                        <span lang="ja" dir="ltr">@featured.Prefecture?.Kanji</span>
+                        @L[featured.Prefecture?.Name ?? ""]@foreach (var diet in featuredDiets.Where(d => d != "Vegetarian" || !featuredDiets.Contains("Vegan"))) {<text> · @L[diet]</text>}
+                    </p>
+                    <div class="feature__row">
+                        <p class="price" dir="ltr">$@featured.Price.ToString("0.00")</p>
+                        <partial name="_AddToCartPartial" model="featured" view-data='new ViewDataDictionary(ViewData) { ["Large"] = true }' />
+                    </div>
+                </div>
+            </article>
+        }
+
+        @foreach (var aisle in Model.Aisles)
+        {
+            var cover = aisle.Products.FirstOrDefault(p => p.ProductImageID != null && p.ProductID != featured?.ProductID);
+            <a class="cell hue-@aisle.Category.Color" href="#aisle-@aisle.Category.CategoryID">
+                <span class="cell__title">@L[aisle.Category.CategoryName]</span>
+                @if (cover != null)
                 {
-                    <!-- Render the partial view for each product -->
-                    @await Html.PartialAsync("_ProductPartial", product)
-                    ;
+                    <img class="cell__photo" src="@Url.Action("Image", "Products", new { id = cover.ProductID })" alt="" loading="lazy" width="300" height="300" />
+                }
+            </a>
+        }
+
+        @foreach (var diet in Model.Diets.Where(d => d.Name != "Vegetarian"))
+        {
+            <a class="cell @(diet.Name == "Vegan" ? "hue-sora" : "hue-matcha")" asp-controller="Products" asp-action="DisplayProducts" asp-route-dietId="@diet.DietID">
+                <span class="cell__title">@L[diet.Name]</span>
+                @if (Model.DietCovers.TryGetValue(diet.DietID, out var dietCover))
+                {
+                    <img class="cell__photo" src="@Url.Action("Image", "Products", new { id = dietCover })" alt="" loading="lazy" width="300" height="300" />
+                }
+            </a>
+        }
+
+        <a class="cell hue-ume" href="#prefectures">
+            <span class="cell__title">@L["By prefecture"]</span>
+            @if (Model.PrefectureCover is int prefCover)
+            {
+                <img class="cell__photo" src="@Url.Action("Image", "Products", new { id = prefCover })" alt="" loading="lazy" width="300" height="300" />
+            }
+        </a>
+    </section>
+</div>
+
+@foreach (var aisle in Model.Aisles)
+{
+    var hue = "hue-" + aisle.Category.Color;
+    <section class="aisle @hue" id="aisle-@aisle.Category.CategoryID" aria-labelledby="aisle-title-@aisle.Category.CategoryID">
+        <div class="wrap">
+            <header class="aisle__head">
+                <h2 class="aisle__title" id="aisle-title-@aisle.Category.CategoryID"><span class="aisle__swatch" aria-hidden="true"></span>@L[aisle.Category.CategoryName]</h2>
+                <a class="aisle__more" asp-controller="Products" asp-action="DisplayProducts" asp-route-categoryId="@aisle.Category.CategoryID">
+                    @L["See all"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i>
+                </a>
+            </header>
+            <div class="shelf" role="list">
+                @foreach (var product in aisle.Products)
+                {
+                    <div role="listitem">
+                        <partial name="_ProductPartial" model="product" view-data='new ViewDataDictionary(ViewData) { ["Hue"] = hue }' />
+                    </div>
                 }
             </div>
         </div>
     </section>
 
-    <!-- Features -->
-    <section class="mt-5" style="background-color: #f5f5f5">
-        <div class="container text-dark pt-3">
-            <header class="pt-4 pb-3">
-                <h3>Why choose us</h3>
-            </header>
-            <!-- row one -->
-            <div class="row mb-4">
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-camera fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Reasonable prices</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-moon-stars-fill fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Best quality</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-airplane fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Worldwide shipping</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-people-fill fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Customer satisfaction</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-hand-thumbs-up fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Happy customers</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-                <!-- item -->
-                <div class="col-lg-4 col-md-6">
-                    <figure class="d-flex align-items-center mb-4">
-                        <span class="rounded-circle bg-white p-3 d-flex me-2 mb-2">
-                            <i class="bi bi-archive fa-2x fa-fw text-dark floating"></i>
-                        </span>
-                        <figcaption class="info">
-                            <h6 class="title">Thousand items</h6>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit sed
-                                do eiusmor
-                            </p>
-                        </figcaption>
-                    </figure>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Feature -->
-    <img class="rounded w-100"
-         src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-         style="object-fit: cover"
-         height="160" />
-    <div class="mt-2 text-muted small d-block mb-1">
-        <h6 class="text-dark">Stories</h6>
-        <p>
-            When you enter into any new area
-        </p>
-    </div>
-</div>
-
-<!--  final captions -->
-<div class="row">
-    <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-        <article>
-            <a href="#" class="img-fluid">
-                <img class="rounded w-100"
-                     src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-                     style="object-fit: cover"
-                     height="160" />
-            </a>
-            <div class="mt-2 text-muted small d-block mb-1">
-                <span>
-                    <i class="fa fa-calendar-alt fa-sm"></i>
-                    03.09.2022
-                </span>
-                <a href="#"><h6 class="text-dark">Success story of sellers</h6></a>
-                <p>
-                    When you enter into any new area of science, you almost reach
-                </p>
-            </div>
-        </article>
-    </div>
-    <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-        <article>
-            <a href="#" class="img-fluid">
-                <img class="rounded w-100"
-                     src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-                     style="object-fit: cover"
-                     height="160" />
-            </a>
-            <div class="mt-2 text-muted small d-block mb-1">
-                <span>
-                    <i class="fa fa-calendar-alt fa-sm"></i>
-                    03.09.2022
-                </span>
-                <a href="#"><h6 class="text-dark">Success story of sellers</h6></a>
-                <p>
-                    When you enter into any new area of science, you almost reach
-                </p>
-            </div>
-        </article>
-    </div>
-    <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-        <article>
-            <a href="#" class="img-fluid">
-                <img class="rounded w-100"
-                     src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-                     style="object-fit: cover"
-                     height="160" />
-            </a>
-            <div class="mt-2 text-muted small d-block mb-1">
-                <span>
-                    <i class="fa fa-calendar-alt fa-sm"></i>
-                    03.09.2022
-                </span>
-                <a href="#"><h6 class="text-dark">Success story of sellers</h6></a>
-                <p>
-                    When you enter into any new area of science, you almost reach
-                </p>
-            </div>
-        </article>
-    </div>
-    <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-        <article>
-            <a href="#" class="img-fluid">
-                <img class="rounded w-100"
-                     src="https://dummyimage.com/100x100/dee2e6/6c757d.jpg"
-                     style="object-fit: cover"
-                     height="160" />
-            </a>
-            <div class="mt-2 text-muted small d-block mb-1">
-                <span>
-                    <i class="fa fa-calendar-alt fa-sm"></i>
-                    03.09.2022
-                </span>
-                <a href="#"><h6 class="text-dark">Success story of sellers</h6></a>
-                <p>
-                    When you enter into any new area of science, you almost reach
-                </p>
-            </div>
-        </article>
-    </div>
-</div>
-
-@section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script>
-        // This script works when user click the add button on the product card to use ajax to send backend request
-        console.log("Script loaded!");
-        $(document).ready(function () {
-            $(".buttonAddToCart").click(function (event) {
-                console.log("Button clicked");
-                var buttonAction = $(this).attr("formaction"); // Get the form action dynamically
-
-                // Prevent default button behavior from changing the view
-                event.preventDefault();
-                // create ajax call
-                $.ajax({
-                    url: buttonAction,
-                    type: "POST",
-                    contentType: "application/x-www-form-urlencoded; charset=UTF-8",
-                    success: function (response) {
-                        // Handle the success response
-                        console.log(response);
-                    },
-                    error: function (error) {
-                        // Handle the error response
-                        console.error(error);
+    @* the prefecture box sits after the first aisle *@
+    @if (aisle == Model.Aisles[0] && Model.Prefectures.Count > 0)
+    {
+        <section class="prefectures" id="prefectures" aria-labelledby="pref-title">
+            <div class="wrap">
+                <header class="prefectures__head">
+                    <h2 class="prefectures__title" id="pref-title">@L["Taste Japan one prefecture at a time"]</h2>
+                    <p class="prefectures__lede">@L["Regional specialties in Japan are called gotōchi (ご当地). Every snack here names the prefecture it comes from; open one to see what it makes."]</p>
+                </header>
+                <ul class="bento bento--prefs">
+                    @for (int i = 0; i < Model.Prefectures.Count; i++)
+                    {
+                        var prefecture = Model.Prefectures[i];
+                        <li>
+                            <a class="cell hue-@prefectureHues[i % prefectureHues.Length]" asp-controller="Products" asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">
+                                <span class="pref__kanji" lang="ja" dir="ltr" aria-hidden="true">@prefecture.Kanji</span>
+                                <span class="cell__title">@L[prefecture.Name]</span>
+                            </a>
+                        </li>
                     }
-                });
-            });
-        });
-    </script>
+                </ul>
+            </div>
+        </section>
+    }
 }

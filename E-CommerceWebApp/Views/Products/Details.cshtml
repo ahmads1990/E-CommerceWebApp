@@ -1,42 +1,138 @@
-﻿@model E_CommerceWebApp.Models.Product
-
+@model E_CommerceWebApp.ViewModel.ProductDetailsViewModel
 @{
-    ViewData["Title"] = "Details";
+    var product = Model.Product;
+    var prefecture = product.Prefecture;
+    var hue = "hue-" + product.Category.Color;
+    var galleryIds = Model.GalleryImageIds ?? new List<int>();
+    bool hasMainPhoto = product.ProductImageID != null;
+    string? mainSrc = hasMainPhoto
+        ? Url.Action("Image", "Products", new { id = product.ProductID })
+        : (galleryIds.Count > 0 ? Url.Action("GalleryImage", "Products", new { id = galleryIds[0] }) : null);
+    ViewData["Title"] = product.ProductName;
 }
 
-<h1>Details</h1>
+<div class="wrap @hue">
+    <nav class="crumbs" aria-label="@L["Breadcrumb"]">
+        <a asp-action="DisplayProducts">@L["Shop all"]</a>
+        <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+        <a asp-action="DisplayProducts" asp-route-categoryId="@product.CategoryId">@L[product.Category.CategoryName]</a>
+    </nav>
 
-<div>
-    <h4>Product</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.ProductName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.ProductName)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Category.CategoryName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Category.CategoryName)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-    </dl>
+    <article class="pdp" aria-labelledby="pdp-name">
+        <div class="pdp__media">
+            <div class="pdp__photo">
+                @if (mainSrc != null)
+                {
+                    <img id="pdp-main-img" src="@mainSrc" alt="@product.ProductName" width="900" height="900" fetchpriority="high" />
+                }
+                else
+                {
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                }
+            </div>
+
+            @if ((hasMainPhoto && galleryIds.Count > 0) || galleryIds.Count > 1)
+            {
+                <div class="pdp__thumbs" role="region" aria-label="@L["Product photos"]">
+                    @if (hasMainPhoto)
+                    {
+                        var primaryUrl = Url.Action("Image", "Products", new { id = product.ProductID });
+                        <button type="button" class="pdp__thumb" data-gallery-thumb="@primaryUrl" aria-current="true" aria-label="@L["Photo {0}", 1]">
+                            <img src="@primaryUrl" alt="" loading="lazy" width="120" height="120" />
+                        </button>
+                    }
+                    @for (int i = 0; i < galleryIds.Count; i++)
+                    {
+                        var gUrl = Url.Action("GalleryImage", "Products", new { id = galleryIds[i] });
+                        bool isFirst = !hasMainPhoto && i == 0;
+                        <button type="button" class="pdp__thumb" data-gallery-thumb="@gUrl" aria-current="@(isFirst ? "true" : "false")" aria-label="@L["Photo {0}", (hasMainPhoto ? i + 2 : i + 1)]">
+                            <img src="@gUrl" alt="" loading="lazy" width="120" height="120" />
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="pdp__info">
+            <h1 class="pdp__name" id="pdp-name" lang="en" dir="auto">@product.ProductName</h1>
+            @if (prefecture != null)
+            {
+                <p class="pdp__origin">
+                    <span class="pdp__kanji" lang="ja" dir="ltr">@prefecture.Kanji</span>
+                    <a asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">@L["From {0}", L[prefecture.Name]]</a>
+                </p>
+            }
+            <div class="pdp__price-row">
+                <p class="pdp__price" dir="ltr">$@product.Price.ToString("0.00")</p>
+                @if (product.UnitsInStock <= 0)
+                {
+                    <span class="stock-pill stock-pill--out">@L["Out of stock"]</span>
+                }
+                else if (product.UnitsInStock <= 5)
+                {
+                    <span class="stock-pill stock-pill--low">@L["Only {0} left in stock", product.UnitsInStock]</span>
+                }
+                else
+                {
+                    <span class="stock-pill stock-pill--ok">@L["In stock"]</span>
+                }
+            </div>
+            <partial name="_AddToCartPartial" model="product" view-data='new ViewDataDictionary(ViewData) { ["Large"] = true }' />
+
+            @if (!string.IsNullOrWhiteSpace(product.Description))
+            {
+                <p class="pdp__desc" lang="en" dir="auto">@product.Description</p>
+            }
+
+            <dl class="specs">
+                @if (product.Diets.Count > 0)
+                {
+                    <div><dt>@L["Diet"]</dt><dd>@string.Join(" · ", product.Diets.OrderBy(d => d.DietID).Select(d => L[d.Name].Value))</dd></div>
+                }
+                <div><dt>@L["Allergens"]</dt><dd>@(product.Allergens.Count > 0 ? string.Join(", ", product.Allergens.OrderBy(a => a.AllergenID).Select(a => L[a.Name].Value)) : L["None listed"].Value)</dd></div>
+                @if (product.Size != null)
+                {
+                    <div><dt>@L["Size"]</dt><dd dir="auto">@product.Size</dd></div>
+                }
+                <div><dt>@L["Aisle"]</dt><dd><a asp-action="DisplayProducts" asp-route-categoryId="@product.CategoryId">@L[product.Category.CategoryName]</a></dd></div>
+            </dl>
+            <p class="pdp__note">@L["Always check the package for allergens before eating."]</p>
+        </div>
+    </article>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.ProductID">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+
+@if (Model.SameOrigin.Any())
+{
+    <section class="aisle hue-matcha" aria-labelledby="same-origin">
+        <div class="wrap">
+            <header class="aisle__head">
+                <h2 class="aisle__title" id="same-origin"><span class="aisle__swatch" aria-hidden="true"></span>@L["More from {0}", L[prefecture!.Name]]</h2>
+                <a class="aisle__more" asp-action="DisplayProducts" asp-route-prefectureId="@prefecture.PrefectureID">@L["See all"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+            </header>
+            <div class="shelf" role="list">
+                @foreach (var p in Model.SameOrigin)
+                {
+                    <div role="listitem"><partial name="_ProductPartial" model="p" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.SameCategory.Any())
+{
+    <section class="aisle @hue" aria-labelledby="same-aisle">
+        <div class="wrap">
+            <header class="aisle__head">
+                <h2 class="aisle__title" id="same-aisle"><span class="aisle__swatch" aria-hidden="true"></span>@L["More in {0}", L[product.Category.CategoryName]]</h2>
+                <a class="aisle__more" asp-action="DisplayProducts" asp-route-categoryId="@product.CategoryId">@L["See all"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+            </header>
+            <div class="shelf" role="list">
+                @foreach (var p in Model.SameCategory)
+                {
+                    <div role="listitem"><partial name="_ProductPartial" model="p" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}

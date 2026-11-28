@@ -6,3 +6,4 @@ global using E_CommerceWebApp.Services.Repositories;
 global using E_CommerceWebApp.Services.Repositories.Interfaces;
 global using Microsoft.AspNetCore.Identity;
 global using System.ComponentModel.DataAnnotations;
+global using E_CommerceWebApp.ViewModel;

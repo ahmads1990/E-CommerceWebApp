@@ -1,150 +1,158 @@
-# E-Commerce Website 🛒
+# Oyatsu (おやつ) — E-CommerceWebApp
 
-Online store solution to sell Funko Pops 😎, 🎉 Using Asp.net MVC and Razor. The cool part? It's a work in progress, always getting better with new features.
-Feel free to check out this documentation or live development on Azure.
+> A discovery-led Japanese snack storefront built with **ASP.NET Core 8 MVC**, **Razor Pages (Identity)**, and **Entity Framework Core 8**, featuring a custom **Bento Box** design system, bilingual **English / Arabic (RTL)** support, **light/dark themes**, AJAX cart, checkout, and an admin analytics & fulfillment dashboard.
 
-## Quick start
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet)
+![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2B%20Identity-512BD4?style=flat-square)
+![EF Core 8](https://img.shields.io/badge/EF%20Core-8.0%20%2B%20SQL%20Server-CC2927?style=flat-square)
+![Tests](https://img.shields.io/badge/NUnit%20Tests-61%2F61%20Passing-2f7a2c?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-For a quick start, you can check out the website on Azure [here](https://e-commercewebapp20231231132835.azurewebsites.net/) or scroll to the Getting Started section for more information on how to clone the project locally.
+![Oyatsu storefront preview](oyatsu-preview.webp)
 
-## Table of Contents
+---
 
--   [Introduction](#introduction)
--   [Motivation](#motivation)
--   [Technologies](#technologies)
--   [Features](#features)
-    -   [Future features](#future-features)
--   [Getting Started](#getting-started)
-    -   [Prerequisites](#prerequisites)
-    -   [Installation](#installation)
--   [Project walkthrough](#project-walkthrough)
--   [Contributing](#contributing)
-    -   [Suggesting ideas](#suggesting-ideas)
-    -   [How to Contribute](#how-to-contribute)
-    -   [Reporting Bugs](#reporting-bugs)
+## Why Oyatsu
 
-## Introduction
+Instead of a generic product grid, **Oyatsu** (*"snack time"*) organizes Japanese snacks like a lacquer bento box ([`DESIGN.md`](DESIGN.md)). Shoppers discover snacks by **regional origin** across all 47 Japanese prefectures (with kanji), **dietary preferences** (Vegan, Vegetarian, Gluten-Free), **allergens**, and **snack aisles** — and can switch seamlessly between **English (LTR)** and **Arabic (RTL)** or **light** (rice-paper) and **dark** (lacquer) themes.
 
-This is a full-stack online store solution where users can browse products with pagination. Users can create accounts or log in using external providers like Google. They can easily add products to their cart, proceed to checkout online, and place their orders.
+---
 
-Used Identity for handling security, Entity Framework to manage database access and Nunit for unit testing, The solution is deployed on Azure.
+## Key Features
 
-## Motivation
+### Storefront & Discovery
+- **Bento Box Home (`/`)**: Lacquer-grid opening featuring a spotlight snack, color-coded snack aisles, dietary compartments, and top active Japanese prefectures with kanji.
+- **Search, Multi-Filter & Sort (`/Products/DisplayProducts`)**: Combine keyword search, aisle (`categoryId`), origin (`prefectureId`), and diet (`dietId`) filters with sorting (`Featured`, `Price: Low to High`, `Price: High to Low`, `Name: A to Z`, `Newest Arrivals`) and server-side pagination.
+- **Product Details & Interactive Gallery (`/Products/Details`)**: Cover photo + multi-image gallery switcher, prefecture kanji link, dietary and allergen specifications (47 prefectures, 3 diets, 11 allergens), package size, live stock indicator (`In stock`, `Only N left in stock`, `Out of stock`), and related shelves (*More from {Prefecture}* and *More in {Aisle}*).
+- **Bilingual English & Arabic (RTL-First)**: Cookie/query culture toggle (`en` / `ar`) backed by 366 localized strings in `Resources/SharedResource.ar.resx`, CSS logical properties, `Noto Kufi Arabic` + `Zen Kaku Gothic New`, and preserved Latin numerals/Gregorian dates for prices and forms.
+- **Light & Dark Themes**: Warm rice-paper light mode (`#fbf7f0`) and dark mode persisted in `localStorage` (`oy-theme`) before first paint to prevent theme flash.
 
-This open-source project aims to provide small business owners with a quick start for their online store, with easy adaptation to their specific needs.
+### Shopping Cart, Checkout & Orders
+- **Asynchronous Cart (`/Cart`)**: Claim-scoped cart (`CustomClaims.CartId`), instant AJAX add-to-cart with live header badge counter, quantity steppers clamped to `Math.Min(99, UnitsInStock)`, and per-cart ownership checks.
+- **Checkout & Inventory Deduction (`/Orders/Checkout`)**: Two-column Bento checkout that validates available stock, snapshots unit prices into `OrderItem` records, decrements `UnitsInStock`, clears the cart, and dispatches an order confirmation email (resilient when SMTP is unconfigured in local dev).
+- **Customer Order History (`/Orders`)**: Track fulfillment status (`Waiting`, `Confirming`, `Shipping`, `Delayed`, `Cancelled`, `Delivered`) and inspect itemized order confirmations and receipts (`/Orders/Details/{id}`).
 
-## Technologies
+### Store Admin & Analytics
+Protected by the `CanAccessAdmin` authorization policy (`CustomClaims.IsAdmin`):
+- **Admin Overview Dashboard (`/Admin`)**: Net sales (excluding cancelled orders), order counts by status, inventory health summary, top-5 selling snacks table, low/out-of-stock restock alerts (`UnitsInStock <= 5`), and recent orders.
+- **Product & Gallery Management (`/Products`)**: Full CRUD for products with cover photo and multi-image gallery uploads (PNG/JPG up to 2 MB stored in SQL Server), stock levels, prefecture, size, diets, and allergens.
+- **Aisle Management (`/Category`)**: Manage snack aisles and their Bento compartment hues (`beni`, `sakura`, `matcha`, `shiso`, `kinako`, `sora`, `ume`) with delete protection when products are assigned.
+- **Order Fulfillment (`/Orders/Admin`)**: Filter store orders by `OrderStatus` and update fulfillment progress.
 
-<a href="https://skillicons.dev">
-<img src="https://skillicons.dev/icons?i=cs,dotnet,html,css,bootstrap,js,git" />
-</a>
+### Authentication
+- **ASP.NET Core Identity**: Email/password registration, login, and profile management (`Areas/Identity/Pages/Account`), enriched with `CartId` and `IsAdmin` claims.
+- **Optional Google OAuth**: Automatically enabled when `Authentication:Google:ClientId` is configured (with Google People API integration for optional birthday/gender claims).
 
-Additional used
+---
 
--   Identity, Entity Framework, MS SQL Server, Nunit
+## Tech Stack
 
-## Features [🔼](#table-of-contents)
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | ASP.NET Core 8.0 MVC + Razor Pages (Identity UI) |
+| **Data Access** | Entity Framework Core 8.0.32 + SQL Server (Migrations & `HasData` reference seed) |
+| **Authentication** | ASP.NET Core Identity + Optional Google OAuth (`Google.Apis.PeopleService.v1`) |
+| **Frontend** | Server-rendered Razor Views, custom CSS design system (`oyatsu.css`), vanilla JS (`site.js`), Bootstrap 5 (LTR/RTL) + Bootstrap Icons |
+| **Localization** | `IStringLocalizer<SharedResource>` (`en` default + `ar` RTL `.resx`) |
+| **Testing** | NUnit 3.14 + EF Core SQLite In-Memory (`E-CommerceWebApp.Tests`) |
+| **Containers** | Multi-stage `Dockerfile` + `docker-compose.yml` (`.NET 8` + `SQL Server 2022`) |
 
--   Browse products with pagination
--   Secure admin management panel to manage products and categories
--   Support for creating accounts
--   Integration with external login providers like Google
+---
 
-### Future features (In progress)[🔼](#table-of-contents)
+## Project Structure
 
-    - Integration with payment providers like Stripe
-    - Support for wishlist
-    - Product Reviews and Ratings
-    - Order History
-    - Inventory Management
-    - Reporting and Analytics
+```text
+E-CommerceWebApp/
+├── oyatsu-preview.webp            # Storefront screenshot for documentation
+├── DESIGN.md                      # Lacquer Bento design system tokens & rules
+├── Dockerfile                     # Multi-stage .NET 8 SDK build & ASP.NET runtime
+├── docker-compose.yml             # Web app + SQL Server 2022 local stack
+├── E-CommerceWebApp.sln
+├── E-CommerceWebApp/
+│   ├── Areas/Identity/            # Customized ASP.NET Core Identity pages
+│   ├── Authorization/             # CustomClaims (IsAdmin, CartId) & CustomPolicies
+│   ├── Controllers/               # Home, Products, Category, Cart, Orders, Admin
+│   ├── Filters/                   # UserCartFilter (injects CartId claim into actions)
+│   ├── Migrations/                # EF Core schema & reference data migrations
+│   ├── Models/                    # Product, ProductImage, Category, Prefecture, Diet, Allergen, Cart, Order
+│   ├── Resources/                 # SharedResource.ar.resx (366 Arabic UI strings)
+│   ├── Services/                  # ProductService, CartService, OrderService, CategoryService, AdminService,
+│   │   │                          # ImageService, EmailSender, AddDefaultSeedData, ReferenceDataSeed
+│   │   └── Repositories/          # ProductRepo, CartRepo, OrderRepo, CategoryRepo, LookupRepo
+│   ├── ViewModel/                 # Strongly-typed view models & filters (no entity over-posting)
+│   ├── Views/                     # Razor views & partials (Storefront, Checkout, Orders, Admin)
+│   └── wwwroot/                   # oyatsu.css, site.js, Bootstrap LTR/RTL libraries
+└── E-CommerceWebApp.Tests/        # 61 NUnit tests on EF Core SQLite In-Memory
+```
 
-## Getting Started [🔼](#table-of-contents)
+---
 
-### Prerequisites
+## Getting Started
 
-    - Dotnet runtime - 6.0
-    - Visual studio - 19 or 22
+### Option 1: Docker Compose (Recommended)
 
-### Installation
+Prerequisites: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose plugin).
 
-Steps to install and run this project locally
+```bash
+docker compose up --build
+```
 
--   Step 1 clone project in terminal paste:
+- Browse the storefront at **`http://localhost:8080`**.
+- Automatically starts **SQL Server 2022** (`oyatsu-db`), waits for health check, applies all EF Core migrations, and seeds reference tables (47 prefectures, 3 diets, 11 allergens), starter aisles/products, demo accounts, and sample orders.
 
-    ```bash
-    git clone https://github.com/ahmads1990/E-CommerceWebApp
-    ```
+### Option 2: Run Locally with .NET 8 SDK & SQL Server
 
--   Step 2 setup configuration for for database access and login provider in following this format
+#### Prerequisites
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- SQL Server (LocalDB, Express, or Developer Edition)
 
-    ```json
-    {
-        "ConnectionStrings": {
-            "DefaultConnection": "Your connection string"
-        },
-        "EmailServerSettings": {
-            "Host": "hostname",
-            "Port": port,
-            "SenderEmail": "main",
-            "SenderName": "Storename",
-            "Username": "username",
-            "Password": "secret"
-        }
-    }
-    ```
+#### 1. Configure Connection String (and Optional Integrations)
 
--   Step 3 go to prokect and restore packages using
+Set your SQL Server connection string via User Secrets:
 
-    ```bash
-    cd ./"project path"
-    dotnet restore
-    ```
+```bash
+cd E-CommerceWebApp
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=ECommerceWebApp;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+```
 
-## Project walkthrough [🔼](#table-of-contents)
+Optional configuration keys (via User Secrets or environment variables):
+- **SMTP Email** (`EmailServerSettings:Host`, `Port`, `SenderEmail`, `SenderName`, `Username`, `Password`) — used for account confirmation and order confirmation emails.
+- **Google Login** (`Authentication:Google:ClientId`, `Authentication:Google:ClientSecret`) — skipped automatically if omitted.
 
-![Website homepage](readmeHome.png)
+#### 2. Apply Migrations & Run
 
-## Contributing [🔼](#table-of-contents)
+```bash
+dotnet ef database update
+dotnet run
+```
 
-Thank you for considering contributing to my project! Whether it's reporting issues, submitting bug fixes, or proposing new features, your contributions are welcome and appreciated.
+The app launches at **`https://localhost:7110`** (or `http://localhost:5295`) and runs migrations + demo seeding automatically on startup.
 
-### Suggesting ideas [🔼](#table-of-contents)
+---
 
-We welcome suggestions for new features or improvements. Please open an issue to discuss your ideas before starting to work on them or send me a email.
+## Demo Accounts
 
-### How to Contribute [🔼](#table-of-contents)
+Both accounts are seeded automatically on startup and shown on the `/Identity/Account/Login` page:
 
-1. Fork the repository to your GitHub account.
-2. Checkout installation section
-3. Create a new branch for your contribution:
+| Role | Email | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **Store Admin** | `admin@managment.com` | `AdminPassword99*` | Full storefront + Admin Dashboard (`/Admin`), Products, Aisles, and Orders management |
+| **Shopper** | `shopper@oyatsu.jp` | `ShopperPassword99*` | Storefront browsing, cart, checkout, and pre-populated order history (`/Orders`) |
 
-    ```bash
-    git checkout -b feature-branch
-    ```
+---
 
-4. Make your changes and commit them with a descriptive commit message:
+## Running Tests
 
-    ```bash
-    git commit -m "Add your descriptive message here"
-    ```
+The test suite uses **NUnit** and **EF Core SQLite In-Memory** to verify repository queries, sorting, prefecture/diet filtering, gallery images, cart quantity bounds, stock enforcement, checkout price snapshotting, order management, pagination, and admin dashboard aggregations:
 
-5. Push the changes to your forked repository:
+```bash
+dotnet test
+```
 
-    ```bash
-    git push origin feature-branch
-    ```
+All **61/61 tests** run locally without an external SQL Server instance.
 
-6. Open a pull request on the original repository. Provide a clear title and description for your pull request, explaining the changes you made.
+---
 
-### Reporting Bugs [🔼](#table-of-contents)
+## Portfolio Notice
 
-If you find a bug, please open an issue and provide detailed information, including:
-
--   Steps to reproduce the bug
--   Expected behavior
--   Actual behavior
--   Screenshot (optional)
--   Environment details (e.g., operating system, browser, etc.)
-
-Thank you for contributing!
+> Oyatsu is a portfolio demonstration project. Product names, descriptions, and sample orders are for illustration only; checkout simulates order placement without collecting real payment details.

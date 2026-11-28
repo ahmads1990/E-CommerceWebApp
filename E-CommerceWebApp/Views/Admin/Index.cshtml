@@ -1,0 +1,219 @@
+@model E_CommerceWebApp.ViewModel.AdminDashboardViewModel
+@{
+    ViewData["Title"] = L["Dashboard"].Value;
+}
+
+<div class="wrap admin">
+    <header class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">@L["Store overview"]</h1>
+            <p class="page-head__lede">@L["Sales performance, order fulfillment, top snacks, and inventory health."]</p>
+        </div>
+        <a class="btn-oy" asp-controller="Products" asp-action="Create">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New product"]
+        </a>
+    </header>
+
+    <nav class="admin__tabs" aria-label="@L["Store admin"]">
+        <a asp-controller="Admin" asp-action="Index" aria-current="page">@L["Dashboard"]</a>
+        <a asp-controller="Products" asp-action="Index">@L["Products"]</a>
+        <a asp-controller="Category" asp-action="Index">@L["Aisles"]</a>
+        <a asp-controller="Orders" asp-action="Admin">@L["Orders"]</a>
+    </nav>
+
+    <partial name="_AdminNoticePartial" />
+
+    <section class="dash-kpis" aria-label="@L["Store metrics"]">
+        <article class="dash-kpi hue-beni">
+            <p class="dash-kpi__label">@L["Net sales"]</p>
+            <p class="dash-kpi__value" dir="ltr">$@Model.TotalRevenue.ToString("0.00")</p>
+            <p class="dash-kpi__meta">@L["Excluding cancelled orders"]</p>
+        </article>
+
+        <article class="dash-kpi hue-matcha">
+            <p class="dash-kpi__label">@L["Total orders"]</p>
+            <p class="dash-kpi__value" dir="ltr">@Model.TotalOrders</p>
+            <div class="dash-kpi__pills">
+                <a asp-controller="Orders" asp-action="Admin" asp-route-status="@OrderStatus.Waiting">@L["Waiting"]: @Model.WaitingOrders</a>
+                <a asp-controller="Orders" asp-action="Admin" asp-route-status="@OrderStatus.Confirming">@L["Confirming"]: @Model.ConfirmingOrders</a>
+                <a asp-controller="Orders" asp-action="Admin" asp-route-status="@OrderStatus.Shipping">@L["Shipping"]: @Model.ShippingOrders</a>
+                <a asp-controller="Orders" asp-action="Admin" asp-route-status="@OrderStatus.Delivered">@L["Delivered"]: @Model.DeliveredOrders</a>
+            </div>
+        </article>
+
+        <article class="dash-kpi hue-kinako">
+            <p class="dash-kpi__label">@L["Inventory health"]</p>
+            <p class="dash-kpi__value" dir="ltr">@Model.TotalProducts</p>
+            <p class="dash-kpi__meta">
+                @L["{0} low stock · {1} out of stock", Model.LowStockCount, Model.OutOfStockCount]
+            </p>
+        </article>
+    </section>
+
+    <div class="dash-grid">
+        <section class="dash-panel" aria-labelledby="dash-top-title">
+            <header class="dash-panel__head">
+                <h2 class="dash-panel__title" id="dash-top-title">@L["Top-selling snacks"]</h2>
+                <a class="aisle__more" asp-controller="Products" asp-action="Index">@L["All products"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+            </header>
+
+            @if (!Model.TopProducts.Any())
+            {
+                <p class="dash-panel__empty">@L["No sales recorded yet."]</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table-oy">
+                        <thead>
+                            <tr>
+                                <th scope="col"><span class="visually-hidden">@L["Photo"]</span></th>
+                                <th scope="col">@L["Name"]</th>
+                                <th scope="col" class="num">@L["Sold"]</th>
+                                <th scope="col" class="num">@L["Revenue"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.TopProducts)
+                            {
+                                <tr>
+                                    <td class="table-oy__thumb">
+                                        @if (item.HasPhoto)
+                                        {
+                                            <img src="@Url.Action("Image", "Products", new { id = item.ProductID })" alt="" loading="lazy" width="48" height="48" />
+                                        }
+                                        else
+                                        {
+                                            <span class="table-oy__nothumb"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                        }
+                                    </td>
+                                    <td class="table-oy__main">
+                                        <a asp-controller="Products" asp-action="Details" asp-route-productID="@item.ProductID" lang="en" dir="auto">@item.ProductName</a>
+                                        @if (!string.IsNullOrEmpty(item.CategoryName))
+                                        {
+                                            <div style="font-size: var(--step--1); color: var(--ink-2); font-weight: 400;">
+                                                <span class="dot hue-@item.CategoryColor" aria-hidden="true"></span>@L[item.CategoryName]
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="num" dir="ltr">@item.UnitsSold</td>
+                                    <td class="num" dir="ltr" style="font-weight: 700;">$@item.Revenue.ToString("0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="dash-panel" aria-labelledby="dash-stock-title">
+            <header class="dash-panel__head">
+                <h2 class="dash-panel__title" id="dash-stock-title">@L["Restock alerts"]</h2>
+                <a class="aisle__more" asp-controller="Products" asp-action="Index">@L["Manage stock"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+            </header>
+
+            @if (!Model.LowStockProducts.Any())
+            {
+                <p class="dash-panel__empty">@L["All products are well stocked."]</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table-oy">
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["Name"]</th>
+                                <th scope="col" class="num">@L["Stock"]</th>
+                                <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var prod in Model.LowStockProducts)
+                            {
+                                <tr>
+                                    <td class="table-oy__main">
+                                        <a asp-controller="Products" asp-action="Details" asp-route-productID="@prod.ProductID" lang="en" dir="auto">@prod.ProductName</a>
+                                    </td>
+                                    <td class="num" dir="ltr">
+                                        @if (prod.UnitsInStock <= 0)
+                                        {
+                                            <span class="stock-pill stock-pill--out">@L["Out of stock"]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="stock-pill stock-pill--low">@prod.UnitsInStock</span>
+                                        }
+                                    </td>
+                                    <td class="table-oy__actions">
+                                        <a class="link-btn" asp-controller="Products" asp-action="Update" asp-route-productID="@prod.ProductID">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> @L["Edit"]
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <section class="dash-panel" style="margin-block-start: var(--s6);" aria-labelledby="dash-orders-title">
+        <header class="dash-panel__head">
+            <h2 class="dash-panel__title" id="dash-orders-title">@L["Recent orders"]</h2>
+            <a class="aisle__more" asp-controller="Orders" asp-action="Admin">@L["View all orders"] <i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+        </header>
+
+        @if (!Model.RecentOrders.Any())
+        {
+            <p class="dash-panel__empty">@L["No orders placed yet."]</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table-oy">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Order #"]</th>
+                            <th scope="col">@L["Customer"]</th>
+                            <th scope="col">@L["Date"]</th>
+                            <th scope="col">@L["Status"]</th>
+                            <th scope="col" class="num">@L["Items"]</th>
+                            <th scope="col" class="num">@L["Total"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var items = order.OrderItems?.ToList() ?? new List<OrderItem>();
+                            int count = items.Sum(i => i.Amount);
+                            decimal total = items.Sum(i => i.SinglePrice * i.Amount);
+                            string customer = order.User != null
+                                ? $"{order.User.FirstName} {order.User.LastName}".Trim()
+                                : order.UserId;
+                            if (string.IsNullOrWhiteSpace(customer) && order.User != null)
+                                customer = order.User.Email ?? order.UserId;
+
+                            <tr>
+                                <td class="table-oy__main">
+                                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" dir="ltr">#@order.OrderId</a>
+                                </td>
+                                <td>@customer</td>
+                                <td dir="ltr" style="color: var(--ink-2);">@order.TimeCreated.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>
+                                    <span class="order-badge order-badge--@order.OrderStatus.ToString().ToLowerInvariant()">
+                                        <span class="dot" style="--hue: var(--accent);"></span>
+                                        @L[order.OrderStatus.ToString()]
+                                    </span>
+                                </td>
+                                <td class="num" dir="ltr">@count</td>
+                                <td class="num" dir="ltr" style="font-weight: 700;">$@total.ToString("0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+

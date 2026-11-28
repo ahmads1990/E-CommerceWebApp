@@ -1,0 +1,101 @@
+@model E_CommerceWebApp.ViewModel.CheckoutViewModel
+@{
+    ViewData["Title"] = L["Checkout"].Value;
+    var cartItems = Model.Cart?.CartItems?.OrderBy(i => i.ID).ToList() ?? new List<CartItem>();
+}
+
+<div class="wrap">
+    <header class="page-head">
+        <h1 class="page-head__title">@L["Checkout"]</h1>
+        <p class="page-head__lede">@L["Review your items and provide your delivery details."]</p>
+    </header>
+
+    <partial name="_AdminNoticePartial" />
+
+    <form method="post" asp-action="Checkout" class="admin-form">
+        <div class="admin-form__main">
+            <h2 class="auth__title" style="margin-block-end: var(--s4);">@L["Delivery address"]</h2>
+
+            <div class="field">
+                <label class="label" asp-for="FullName"></label>
+                <input class="input" asp-for="FullName" autocomplete="name" required />
+                <span class="field__error" asp-validation-for="FullName"></span>
+            </div>
+
+            <div class="field">
+                <label class="label" asp-for="StreetAddress"></label>
+                <input class="input" asp-for="StreetAddress" autocomplete="street-address" required />
+                <span class="field__error" asp-validation-for="StreetAddress"></span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4);">
+                <div class="field">
+                    <label class="label" asp-for="City"></label>
+                    <input class="input" asp-for="City" autocomplete="address-level2" required />
+                    <span class="field__error" asp-validation-for="City"></span>
+                </div>
+                <div class="field">
+                    <label class="label" asp-for="PostalCode"></label>
+                    <input class="input" asp-for="PostalCode" autocomplete="postal-code" required />
+                    <span class="field__error" asp-validation-for="PostalCode"></span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4);">
+                <div class="field">
+                    <label class="label" asp-for="Prefecture"></label>
+                    <input class="input" asp-for="Prefecture" autocomplete="address-level1" placeholder="e.g. Tokyo, Kyoto, Osaka" />
+                    <span class="field__error" asp-validation-for="Prefecture"></span>
+                </div>
+                <div class="field">
+                    <label class="label" asp-for="PhoneNumber"></label>
+                    <input class="input" asp-for="PhoneNumber" type="tel" autocomplete="tel" required />
+                    <span class="field__error" asp-validation-for="PhoneNumber"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" asp-for="OrderNotes"></label>
+                <textarea class="textarea" asp-for="OrderNotes" rows="2" placeholder="@L["Optional delivery instructions (gate code, safe drop-off)..."]"></textarea>
+                <span class="field__error" asp-validation-for="OrderNotes"></span>
+            </div>
+        </div>
+
+        <aside class="admin-form__side">
+            <h2 class="summary__title" style="margin-block-end: var(--s4);">@L["Order summary"]</h2>
+
+            <ul style="list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--line); border-block-end: 1px solid var(--line); margin-block-end: var(--s4);">
+                @foreach (var item in cartItems)
+                {
+                    var product = item.Product;
+                    var itemTotal = (product?.Price ?? 0) * item.Amount;
+                    <li style="display: flex; gap: var(--s3); align-items: center; padding-block: var(--s3); border-block-end: 1px solid var(--line);">
+                        @if (product?.ProductImageID != null)
+                        {
+                            <img src="@Url.Action("Image", "Products", new { id = product.ProductID })" alt="" width="48" height="48" style="border-radius: 6px; object-fit: cover;" />
+                        }
+                        <div style="flex: 1; min-width: 0;">
+                            <p style="font-weight: 500; font-size: var(--step--1); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">@product?.ProductName</p>
+                            <p style="font-size: var(--step--1); color: var(--ink-2);" dir="ltr">@item.Amount × $@(product?.Price.ToString("0.00") ?? "0.00")</p>
+                        </div>
+                        <p style="font-weight: 700; font-size: var(--step--1);" dir="ltr">$@itemTotal.ToString("0.00")</p>
+                    </li>
+                }
+            </ul>
+
+            <dl class="summary__rows" style="margin-block-end: var(--s5);">
+                <div><dt>@L["Items"]</dt><dd>@Model.TotalItems</dd></div>
+                <div><dt>@L["Subtotal"]</dt><dd dir="ltr">$@Model.Subtotal.ToString("0.00")</dd></div>
+                <div><dt>@L["Shipping"]</dt><dd>@L["Free (Demo)"]</dd></div>
+                <div style="font-weight: 700; font-size: var(--step-1); border-block-start: 1px solid var(--line); padding-block-start: var(--s2);"><dt>@L["Total"]</dt><dd dir="ltr">$@Model.Subtotal.ToString("0.00")</dd></div>
+            </dl>
+
+            <button class="btn-oy" type="submit" style="width: 100%; justify-content: center; min-height: 3rem;">
+                <i class="bi bi-bag-check" aria-hidden="true"></i>
+                @L["Place order"]
+            </button>
+            <p class="summary__note" style="margin-block-start: var(--s3); text-align: center;">@L["This is a portfolio demo. No real charge will be made."]</p>
+            <a class="summary__back" asp-controller="Cart" asp-action="Index" style="display: block; text-align: center; margin-block-start: var(--s3);">@L["Back to cart"]</a>
+        </aside>
+    </form>
+</div>

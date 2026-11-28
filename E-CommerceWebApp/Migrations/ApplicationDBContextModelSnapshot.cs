@@ -17,10 +17,118 @@ namespace E_CommerceWebApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("AllergenProduct", b =>
+                {
+                    b.Property<int>("AllergensAllergenID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductsProductID")
+                        .HasColumnType("int");
+
+                    b.HasKey("AllergensAllergenID", "ProductsProductID");
+
+                    b.HasIndex("ProductsProductID");
+
+                    b.ToTable("ProductAllergens", (string)null);
+                });
+
+            modelBuilder.Entity("DietProduct", b =>
+                {
+                    b.Property<int>("DietsDietID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductsProductID")
+                        .HasColumnType("int");
+
+                    b.HasKey("DietsDietID", "ProductsProductID");
+
+                    b.HasIndex("ProductsProductID");
+
+                    b.ToTable("ProductDiets", (string)null);
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Allergen", b =>
+                {
+                    b.Property<int>("AllergenID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AllergenID"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("AllergenID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Allergens");
+
+                    b.HasData(
+                        new
+                        {
+                            AllergenID = 1,
+                            Name = "Wheat"
+                        },
+                        new
+                        {
+                            AllergenID = 2,
+                            Name = "Milk"
+                        },
+                        new
+                        {
+                            AllergenID = 3,
+                            Name = "Eggs"
+                        },
+                        new
+                        {
+                            AllergenID = 4,
+                            Name = "Soy"
+                        },
+                        new
+                        {
+                            AllergenID = 5,
+                            Name = "Peanuts"
+                        },
+                        new
+                        {
+                            AllergenID = 6,
+                            Name = "Tree nuts"
+                        },
+                        new
+                        {
+                            AllergenID = 7,
+                            Name = "Sesame"
+                        },
+                        new
+                        {
+                            AllergenID = 8,
+                            Name = "Fish"
+                        },
+                        new
+                        {
+                            AllergenID = 9,
+                            Name = "Crustacean shellfish"
+                        },
+                        new
+                        {
+                            AllergenID = 10,
+                            Name = "Mollusk shellfish"
+                        },
+                        new
+                        {
+                            AllergenID = 11,
+                            Name = "Alcohol"
+                        });
+                });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.ApplicationUser", b =>
                 {
@@ -120,7 +228,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.CartItem", b =>
@@ -140,8 +248,9 @@ namespace E_CommerceWebApp.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<float>("SinglePrice")
-                        .HasColumnType("real");
+                    b.Property<decimal>("SinglePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ID");
 
@@ -149,7 +258,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Category", b =>
@@ -164,9 +273,54 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("ume");
+
                     b.HasKey("CategoryID");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Diet", b =>
+                {
+                    b.Property<int>("DietID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DietID"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("DietID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Diets");
+
+                    b.HasData(
+                        new
+                        {
+                            DietID = 1,
+                            Name = "Vegetarian"
+                        },
+                        new
+                        {
+                            DietID = 2,
+                            Name = "Vegan"
+                        },
+                        new
+                        {
+                            DietID = 3,
+                            Name = "Gluten-Free"
+                        });
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Order", b =>
@@ -194,7 +348,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.OrderItem", b =>
@@ -214,8 +368,9 @@ namespace E_CommerceWebApp.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<float>("SinglePrice")
-                        .HasColumnType("real");
+                    b.Property<decimal>("SinglePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderItemId");
 
@@ -223,7 +378,369 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Prefecture", b =>
+                {
+                    b.Property<int>("PrefectureID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PrefectureID"));
+
+                    b.Property<string>("Kanji")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("PrefectureID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Prefectures");
+
+                    b.HasData(
+                        new
+                        {
+                            PrefectureID = 1,
+                            Kanji = "北海道",
+                            Name = "Hokkaido",
+                            Region = "Hokkaido"
+                        },
+                        new
+                        {
+                            PrefectureID = 2,
+                            Kanji = "青森",
+                            Name = "Aomori",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 3,
+                            Kanji = "岩手",
+                            Name = "Iwate",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 4,
+                            Kanji = "宮城",
+                            Name = "Miyagi",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 5,
+                            Kanji = "秋田",
+                            Name = "Akita",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 6,
+                            Kanji = "山形",
+                            Name = "Yamagata",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 7,
+                            Kanji = "福島",
+                            Name = "Fukushima",
+                            Region = "Tohoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 8,
+                            Kanji = "茨城",
+                            Name = "Ibaraki",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 9,
+                            Kanji = "栃木",
+                            Name = "Tochigi",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 10,
+                            Kanji = "群馬",
+                            Name = "Gunma",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 11,
+                            Kanji = "埼玉",
+                            Name = "Saitama",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 12,
+                            Kanji = "千葉",
+                            Name = "Chiba",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 13,
+                            Kanji = "東京",
+                            Name = "Tokyo",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 14,
+                            Kanji = "神奈川",
+                            Name = "Kanagawa",
+                            Region = "Kanto"
+                        },
+                        new
+                        {
+                            PrefectureID = 15,
+                            Kanji = "新潟",
+                            Name = "Niigata",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 16,
+                            Kanji = "富山",
+                            Name = "Toyama",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 17,
+                            Kanji = "石川",
+                            Name = "Ishikawa",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 18,
+                            Kanji = "福井",
+                            Name = "Fukui",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 19,
+                            Kanji = "山梨",
+                            Name = "Yamanashi",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 20,
+                            Kanji = "長野",
+                            Name = "Nagano",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 21,
+                            Kanji = "岐阜",
+                            Name = "Gifu",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 22,
+                            Kanji = "静岡",
+                            Name = "Shizuoka",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 23,
+                            Kanji = "愛知",
+                            Name = "Aichi",
+                            Region = "Chubu"
+                        },
+                        new
+                        {
+                            PrefectureID = 24,
+                            Kanji = "三重",
+                            Name = "Mie",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 25,
+                            Kanji = "滋賀",
+                            Name = "Shiga",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 26,
+                            Kanji = "京都",
+                            Name = "Kyoto",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 27,
+                            Kanji = "大阪",
+                            Name = "Osaka",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 28,
+                            Kanji = "兵庫",
+                            Name = "Hyogo",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 29,
+                            Kanji = "奈良",
+                            Name = "Nara",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 30,
+                            Kanji = "和歌山",
+                            Name = "Wakayama",
+                            Region = "Kansai"
+                        },
+                        new
+                        {
+                            PrefectureID = 31,
+                            Kanji = "鳥取",
+                            Name = "Tottori",
+                            Region = "Chugoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 32,
+                            Kanji = "島根",
+                            Name = "Shimane",
+                            Region = "Chugoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 33,
+                            Kanji = "岡山",
+                            Name = "Okayama",
+                            Region = "Chugoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 34,
+                            Kanji = "広島",
+                            Name = "Hiroshima",
+                            Region = "Chugoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 35,
+                            Kanji = "山口",
+                            Name = "Yamaguchi",
+                            Region = "Chugoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 36,
+                            Kanji = "徳島",
+                            Name = "Tokushima",
+                            Region = "Shikoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 37,
+                            Kanji = "香川",
+                            Name = "Kagawa",
+                            Region = "Shikoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 38,
+                            Kanji = "愛媛",
+                            Name = "Ehime",
+                            Region = "Shikoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 39,
+                            Kanji = "高知",
+                            Name = "Kochi",
+                            Region = "Shikoku"
+                        },
+                        new
+                        {
+                            PrefectureID = 40,
+                            Kanji = "福岡",
+                            Name = "Fukuoka",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 41,
+                            Kanji = "佐賀",
+                            Name = "Saga",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 42,
+                            Kanji = "長崎",
+                            Name = "Nagasaki",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 43,
+                            Kanji = "熊本",
+                            Name = "Kumamoto",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 44,
+                            Kanji = "大分",
+                            Name = "Oita",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 45,
+                            Kanji = "宮崎",
+                            Name = "Miyazaki",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 46,
+                            Kanji = "鹿児島",
+                            Name = "Kagoshima",
+                            Region = "Kyushu"
+                        },
+                        new
+                        {
+                            PrefectureID = 47,
+                            Kanji = "沖縄",
+                            Name = "Okinawa",
+                            Region = "Kyushu"
+                        });
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Product", b =>
@@ -241,8 +758,12 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float>("Price")
-                        .HasColumnType("real");
+                    b.Property<int?>("PrefectureId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("ProductImageID")
                         .HasColumnType("int");
@@ -251,13 +772,24 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Size")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("UnitsInStock")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(25);
+
                     b.HasKey("ProductID");
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("PrefectureId");
+
                     b.HasIndex("ProductImageID");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.ProductImage", b =>
@@ -275,9 +807,17 @@ namespace E_CommerceWebApp.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<int?>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
                     b.HasKey("ProductImageID");
 
-                    b.ToTable("ProductImage", (string)null);
+                    b.HasIndex("ProductID");
+
+                    b.ToTable("ProductImage");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -417,6 +957,36 @@ namespace E_CommerceWebApp.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AllergenProduct", b =>
+                {
+                    b.HasOne("E_CommerceWebApp.Models.Allergen", null)
+                        .WithMany()
+                        .HasForeignKey("AllergensAllergenID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("E_CommerceWebApp.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DietProduct", b =>
+                {
+                    b.HasOne("E_CommerceWebApp.Models.Diet", null)
+                        .WithMany()
+                        .HasForeignKey("DietsDietID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("E_CommerceWebApp.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("E_CommerceWebApp.Models.Cart", b =>
                 {
                     b.HasOne("E_CommerceWebApp.Models.ApplicationUser", "User")
@@ -483,13 +1053,30 @@ namespace E_CommerceWebApp.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("E_CommerceWebApp.Models.Prefecture", "Prefecture")
+                        .WithMany("Products")
+                        .HasForeignKey("PrefectureId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("E_CommerceWebApp.Models.ProductImage", "ProductImage")
                         .WithMany()
                         .HasForeignKey("ProductImageID");
 
                     b.Navigation("Category");
 
+                    b.Navigation("Prefecture");
+
                     b.Navigation("ProductImage");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.ProductImage", b =>
+                {
+                    b.HasOne("E_CommerceWebApp.Models.Product", "Product")
+                        .WithMany("Images")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -556,6 +1143,16 @@ namespace E_CommerceWebApp.Migrations
             modelBuilder.Entity("E_CommerceWebApp.Models.Order", b =>
                 {
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Prefecture", b =>
+                {
+                    b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("E_CommerceWebApp.Models.Product", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }
