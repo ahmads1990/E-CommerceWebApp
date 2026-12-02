@@ -5,6 +5,8 @@ namespace E_CommerceWebApp.Services
 {
     public class ApplicationDBContext : IdentityDbContext<ApplicationUser>
     {
+        public const string Schema = "ecommerce";
+
         public ApplicationDBContext(DbContextOptions<ApplicationDBContext> options) : base(options)
         {
         }
@@ -21,6 +23,7 @@ namespace E_CommerceWebApp.Services
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.HasDefaultSchema(Schema);
 
             modelBuilder.Entity<Order>()
                 .Property(e => e.OrderStatus)

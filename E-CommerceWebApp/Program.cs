@@ -20,9 +20,10 @@ builder.Services.AddControllersWithViews(options =>
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<ApplicationDBContext>(options => 
-    options.UseSqlServer(connectionString, builder =>
+    options.UseSqlServer(connectionString, sqlOptions =>
     {
-        builder.EnableRetryOnFailure(10, TimeSpan.FromSeconds(10), null);
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", ApplicationDBContext.Schema);
+        sqlOptions.EnableRetryOnFailure(10, TimeSpan.FromSeconds(10), null);
     }));
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>

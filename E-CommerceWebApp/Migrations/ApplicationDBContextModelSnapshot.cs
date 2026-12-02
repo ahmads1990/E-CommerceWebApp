@@ -17,6 +17,7 @@ namespace E_CommerceWebApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("ecommerce")
                 .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -34,7 +35,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductsProductID");
 
-                    b.ToTable("ProductAllergens", (string)null);
+                    b.ToTable("ProductAllergens", "ecommerce");
                 });
 
             modelBuilder.Entity("DietProduct", b =>
@@ -49,7 +50,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductsProductID");
 
-                    b.ToTable("ProductDiets", (string)null);
+                    b.ToTable("ProductDiets", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Allergen", b =>
@@ -70,7 +71,7 @@ namespace E_CommerceWebApp.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Allergens");
+                    b.ToTable("Allergens", "ecommerce");
 
                     b.HasData(
                         new
@@ -206,7 +207,7 @@ namespace E_CommerceWebApp.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("AspNetUsers", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Cart", b =>
@@ -228,7 +229,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Carts");
+                    b.ToTable("Carts", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.CartItem", b =>
@@ -258,7 +259,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("CartItems");
+                    b.ToTable("CartItems", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Category", b =>
@@ -282,7 +283,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasKey("CategoryID");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Diet", b =>
@@ -303,7 +304,7 @@ namespace E_CommerceWebApp.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Diets");
+                    b.ToTable("Diets", "ecommerce");
 
                     b.HasData(
                         new
@@ -348,7 +349,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.OrderItem", b =>
@@ -378,7 +379,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.Prefecture", b =>
@@ -409,7 +410,7 @@ namespace E_CommerceWebApp.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Prefectures");
+                    b.ToTable("Prefectures", "ecommerce");
 
                     b.HasData(
                         new
@@ -777,9 +778,7 @@ namespace E_CommerceWebApp.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("UnitsInStock")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(25);
+                        .HasColumnType("int");
 
                     b.HasKey("ProductID");
 
@@ -789,7 +788,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductImageID");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", "ecommerce");
                 });
 
             modelBuilder.Entity("E_CommerceWebApp.Models.ProductImage", b =>
@@ -817,7 +816,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("ProductID");
 
-                    b.ToTable("ProductImage");
+                    b.ToTable("ProductImage", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -844,7 +843,7 @@ namespace E_CommerceWebApp.Migrations
                         .HasDatabaseName("RoleNameIndex")
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("AspNetRoles", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -869,7 +868,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
+                    b.ToTable("AspNetRoleClaims", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -894,7 +893,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
+                    b.ToTable("AspNetUserClaims", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
@@ -918,7 +917,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
+                    b.ToTable("AspNetUserLogins", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
@@ -933,7 +932,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("AspNetUserRoles", "ecommerce");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -954,7 +953,7 @@ namespace E_CommerceWebApp.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("AspNetUserTokens", "ecommerce");
                 });
 
             modelBuilder.Entity("AllergenProduct", b =>
